@@ -80,6 +80,7 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .qc header svg{width:26px;height:26px}.qc header span:last-child{margin-inline-start:auto}
 .qc h2{padding:18px 16px 20px;font-size:clamp(25px,6.6vw,38px);line-height:1.3}
 .qc.p header{background:#c2410c}
+.vis{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--red);color:#fff}.vis svg{width:26px;height:26px;flex:none}.vis.on{background:var(--card);color:var(--ink)}
 .pic{position:relative;overflow:hidden;aspect-ratio:4/3;height:min(27vh,240px);margin:14px auto 0;max-width:calc(100% - 28px);border:3px solid var(--line);border-radius:10px;background:#fff}.pic img,.pic>svg{width:100%;height:100%;object-fit:cover;transform-origin:var(--ox,50%) var(--oy,50%)}.pic.own img{object-fit:contain}
 .pic.map{border:0;background:none;max-width:100%}.pic.map path{fill:var(--red);stroke:var(--line);stroke-width:1.5;stroke-linejoin:round}.pic.wait{display:grid;place-items:center;color:#5d5273;font-weight:600}
 .tiles{position:absolute;inset:0;display:grid;grid-template:repeat(6,1fr)/repeat(8,1fr)}.tiles i{background:#1c1333;outline:1px solid #1c1333;transition:opacity .4s}.tiles i.x{opacity:0}
@@ -1892,9 +1893,6 @@ const UI_EN={
 "من غير خصم": "Lose nothing",
 "اللعب يكمل": "Play goes on",
 "السؤال يخلص": "Question ends",
-"نص السؤال": "Question text",
-"يظهر عند الكل": "Everyone sees it",
-"الهوست بس يقراه": "Only the host reads it",
 "ضيف لاعب آلي للتجربة": "Add a bot to try it out",
 "هيبدأ اللعبة.": "will start the game.",
 "،": ",",
@@ -2022,7 +2020,10 @@ const UI_EN={
 "السؤال بـ 100": "Each question is worth 100",
 "الهدف": "Target",
 "أول واحد يوصل": "First to",
-"نقطة.": "points."
+"نقطة.": "points.",
+"اعرض السؤال للاعيبة": "Show players the question",
+"اخفي السؤال عن اللاعيبة": "Hide the question from players",
+"اللاعيبة مش شايفين السؤال، وزرايرهم شغالة. اقراه بصوتك أو اعرضه.": "Players can't see the question, but their buzzers work. Read it out or show it."
 };</script>
 <script>
 {
@@ -2101,7 +2102,7 @@ async function openNet(code,isSrv,onMsg,onStat){
 
 /* ---------- game engine (runs on the room maker's phone) ---------- */
 const PTS=100;
-const CFG={mode:'classic',cats:['g','f','p'],pk:['f','k','s'],fx:'none',dif:[1,2,3],end:'n',goal:1000,n:10,qt:0,at:10,pen:1,steal:1,lock:10,show:1,rot:1};
+const CFG={mode:'classic',cats:['g','f','p'],pk:['f','k','s'],fx:'none',dif:[1,2,3],end:'n',goal:1000,n:10,qt:0,at:10,pen:1,steal:1,lock:10,rot:1};
 class Engine{
   constructor(code,owner,old){
     this.used=new Set(store.get('used')||[]);this.done=new Set();this.net=null;this.bots={};
@@ -2121,7 +2122,7 @@ class Engine{
     if(this.dl&&n>=this.dl){this.dl=0;ch=1;if(S.ph==='open')S.ph='time';else if(S.ph==='write')this.toMark()}
     if(ch)this.push()}
   push(){const S=this.S;S.v++;S.run=this.dl?1:0;S.left=this.dl?Math.max(0,this.dl-this.now()):0;
-    const vis=['reveal','mark'].includes(S.ph)||((S.cfg.show||this.q?.pic)&&S.ph!=='pick'&&!(S.ph==='buzz'&&S.from==='pick')),q=this.q;
+    const vis=['reveal','mark'].includes(S.ph)||(!S.hide&&S.ph!=='pick'&&!(S.ph==='buzz'&&S.from==='pick')),q=this.q;
     const lk={};for(const x in this.lk){const l=this.lk[x]-this.now();if(l>0)lk[x]=l}
     const s={...S,lk,q:q&&S.ph!=='lobby'&&S.ph!=='end'?{c:q.c,d:q.d,t:vis?q.t:'',te:vis?q.te:'',ae:S.ph==='reveal'?q.ae:'',...(vis&&q.pic?{pic:q.pic,k:q.k,fx:q.fx}:{}),a:S.ph==='reveal'?q.a:''}:null,sent:Object.keys(this.subs),last:S.ph==='reveal'&&this.over()?1:0};
     const sec={q,subs:this.subs,marks:this.marks,undo:!!this.snap};
@@ -2164,6 +2165,9 @@ class Engine{
   do_own(p,m){if(!this.J(p)||this.S.ph!=='pick'||!m.t)return false;this.q={id:'',c:'o',d:2,t:String(m.t).slice(0,300),a:String(m.a||'').slice(0,120)};
     if(m.img&&okImg(m.img)){this.img={id:'own'+rid(),d:m.img};OWN[this.img.id]=m.img;Object.assign(this.q,{pic:this.img.id,k:'o',fx:FX[m.fx]?m.fx:'none'});this.sendImg()}}
   do_show(p){if(!this.J(p)||this.S.ph!=='pick'||this.bz.length)return false;const c=this.S.cfg;if(c.mode==='points'){this.S.ph='write';this.subs={};this.marks={};this.clock(c.qt*1000);this.botWrite()}else{this.shown=this.now();this.openB(c.qt*1000)}}
+  do_vis(p){const S=this.S;if(!this.J(p))return false;if(S.ph==='pick')return this.do_show(p);
+    if(S.ph==='buzz'&&S.from==='pick'){S.from='open';S.hide=0;this.rem=S.cfg.qt*1000;return}
+    if(!['open','time','buzz'].includes(S.ph))return false;S.hide=S.hide?0:1}
   do_more(p){if(!this.J(p)||this.S.ph!=='time')return false;this.openB(10000)}
   do_free(p){if(!this.J(p)||this.S.ph!=='buzz')return false;this.reopen()}
   do_ok(p){if(!this.J(p)||this.S.ph!=='buzz')return false;this.save();const b=this.S.buzz.p;this.give(b,this.pts());this.reveal([b])}
@@ -2197,11 +2201,11 @@ class Engine{
   botWrite(){const o=this.S.qn;this.players().filter(x=>this.S.pl[x].bot).forEach(x=>setTimeout(()=>{if(this.S.qn===o){this.do_sub(x,{t:this.botSay()});this.push()}},1500+Math.random()*5000))}
   toMark(){this.dl=0;this.S.ph='mark';for(const x in this.subs)this.marks[x]=[this.q.a,this.q.ae].some(a=>a&&looksRight(this.subs[x],this.q.k==='k'?a.replace(/ \(.*/,''):a))?1:0}
   give(p,n){this.S.pl[p].sc+=n;this.qd[p]=(this.qd[p]||0)+n}
-  save(){const S=this.S,sc={};for(const x in S.pl)sc[x]=S.pl[x].sc;this.snap=JSON.parse(JSON.stringify({sc,q:this.q,qd:this.qd,lk:this.lk,S:{ph:S.ph,from:S.from,buzz:S.buzz,say:S.say,res:null,bad:null}}))}
+  save(){const S=this.S,sc={};for(const x in S.pl)sc[x]=S.pl[x].sc;this.snap=JSON.parse(JSON.stringify({sc,q:this.q,qd:this.qd,lk:this.lk,S:{ph:S.ph,from:S.from,hide:S.hide||0,buzz:S.buzz,say:S.say,res:null,bad:null}}))}
   reveal(ok){this.dl=0;this.S.ph='reveal';this.S.res={ok,d:this.qd}}
   top(){const S=this.S,ps=S.cfg.mode==='rondo'?Object.keys(S.pl):this.players();if(S.cfg.mode==='teams'){const t=[0,0];ps.forEach(p=>t[S.pl[p].tm]+=S.pl[p].sc);return Math.max(...t)}return Math.max(0,...ps.map(p=>S.pl[p].sc))}
   over(){const S=this.S;return S.cfg.end==='pts'?this.top()>=S.cfg.goal:S.qn>=S.tot}
-  next(){const S=this.S;this.dl=0;this.snap=null;this.subs={};this.marks={};this.qd={};this.lk={};this.bz=[];S.openId++;Object.assign(S,{buzz:null,from:null,say:'',res:null,bad:null});
+  next(){const S=this.S;this.dl=0;this.snap=null;this.subs={};this.marks={};this.qd={};this.lk={};this.bz=[];S.openId++;Object.assign(S,{hide:0,buzz:null,from:null,say:'',res:null,bad:null});
     if(this.over()){S.ph='end';this.q=null;return}
     S.qn++;if(S.cfg.mode==='rondo'){const L=this.ord.length,b=Math.floor((S.qn-1)/S.cfg.rot);for(let k=0;k<L;k++){const x=this.ord[(b+k)%L];if(S.pl[x]?.on){S.judge=x;break}}}
     this.q=this.draw();S.ph='pick'}
@@ -2321,17 +2325,17 @@ lobby(){const c=C.cfg,ps=Object.keys(C.pl),live=ps.filter(p=>p!==C.judge&&C.pl[p
   ${c.mode==='points'?'':`<div><h3>${_('وقت الإجابة بعد الدوسة')}</h3>${chips('at',[[5,5],[10,10],[15,15],[0,_('مفتوح')]])}</div>
   <div><h3>${_('الإجابة الغلط')}</h3>${chips('pen',[[1,_('تخصم نص النقاط')],[0,_('من غير خصم')]])}<div style="height:8px"></div>${chips('steal',[[1,_('اللعب يكمل')],[0,_('السؤال يخلص')]])}</div>
   <div><h3>${_('اللي يغلط زراره يقف')}</h3>${chips('lock',[[5,_('5 ثواني')],[10,_('10 ثواني')],[20,_('20 ثانية')],[0,_('ميقفش')]])}</div>`}
-  <div><h3>${_('نص السؤال')}</h3>${chips('show',[[1,_('يظهر عند الكل')],[0,_('الهوست بس يقراه')]])}</div></div>
+</div>
   ${B('bot',_('ضيف لاعب آلي للتجربة'),'wide')}`:`<div class="banner">${N(C.owner)} ${_('هيبدأ اللعبة.')} ${MODE[c.mode][0]}${_('،')} ${c.cats.map(k=>CAT[k]).join(_(' و'))}${_('،')} ${c.end==='pts'?`${_('أول واحد يوصل')} ${num(c.goal)} ${_('نقطة.')}`:`${num(c.n)} ${_('سؤال.')}`}</div>`}`},
 pick(){if(!isJ())return C.cfg.mode==='points'?idle(_('الهوست بيختار السؤال')):`<div class="who ready">${av(A(C.judge))}<h2>${_('الهوست بيجهز السؤال')}</h2><p class="mut">${_('زرارك شغال من دلوقتي')}</p></div>${missed()}${buzzer()}`;const q=SEC?.q;if(!q)return idle(_('ثانية واحدة'));
-  return `${qcard(q,q.a)}${B('do:show',_('اعرض السؤال'),'red wide')}
-  <div class="row">${B('swap',_('غيّر السؤال'))}${B('own',_('اكتب سؤالك'))}</div>
+  return `${qcard(q,q.a)}${C.cfg.mode==='points'?B('do:show',_('اعرض السؤال'),'red wide'):`<p class="mut">${_('اللاعيبة مش شايفين السؤال، وزرايرهم شغالة. اقراه بصوتك أو اعرضه.')}</p>${vis()}${missed()}`}
+  <div class="row">${B('swap',_('غيّر السؤال'))}${B('own',_('اكتب سؤالك'))}${C.cfg.mode==='points'?'':B('do:reveal',_('اكشف الإجابة'))}</div>
   <div class="card set"><div><h3>${_('هات سؤال من')}</h3><div class="chips"><button data-a="swap:g">${_('معلومات عامة')}</button><button data-a="swap:f">${_('كورة')}</button>${Object.entries(KIND).map(([k,v])=>`<button data-a="swap:p::${k}">${v}</button>`).join('')}</div></div>${q.pic&&q.k!=='s'?`<div><h3>${_('الصورة تظهر')}</h3><div class="chips">${Object.entries(FX).map(([k,v])=>`<button data-a="fx:${k}" aria-pressed="${q.fx===k}">${v}</button>`).join('')}</div></div>`:''}<div><h3>${_('بصعوبة')}</h3><div class="chips">${[1,2,3].map(d=>`<button data-a="swap:${q.c==='o'?'':q.c}:${d}:${q.k||''}">${DIF[d]}</button>`).join('')}</div></div></div>`},
-open(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}${missed()}<div class="banner">${_('الزراير مفتوحة، مستنيين حد يدوس')}</div>${B('do:reveal',_('اكشف الإجابة'),'wide')}`:playQ()},
-time(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">${_('الوقت خلص، والزراير لسه شغالة')}</div><div class="row">${B('do:reveal',_('اكشف الإجابة'),'red')}${B('do:more',_('10 ثواني كمان'))}</div>`:playQ()},
+open(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}${missed()}<div class="banner">${_('الزراير مفتوحة، مستنيين حد يدوس')}</div>${vis()}${B('do:reveal',_('اكشف الإجابة'),'wide')}`:playQ()},
+time(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">${_('الوقت خلص، والزراير لسه شغالة')}</div>${vis()}<div class="row">${B('do:reveal',_('اكشف الإجابة'),'red')}${B('do:more',_('10 ثواني كمان'))}</div>`:playQ()},
 buzz(){const b=C.buzz.p;if(!isJ())return playQ();
   return `<div class="who pop">${av(A(b))}<h2>${N(b)}</h2><p class="mut">${_('داس بعد')} ${num((C.buzz.ms/1000).toFixed(2))} ${_('ثانية')}${C.buzz.ord.length?`${_('، وبعده')} ${C.buzz.ord.map(o=>N(o[0])).join(_(' و'))}`:''}</p></div>${C.say?`<div class="banner">${_('كتب:')} ${esc(C.say)}</div>`:''}${timer()||(C.cfg.at?'<div class="banner">'+_('وقته خلص، القرار ليك')+'</div>':'')}
-  <div class="row">${B('do:ok',`${_('صح')} ${num('+'+PTS)}`,'green')}${B('do:no',`${_('غلط')} ${C.cfg.pen?num('-'+PTS/2):''}`,'red')}</div>${qcard(SEC?.q||C.q,SEC?.q?.a)}<button class="lnk" data-a="do:free">${_('الغي الدوسة دي وافتح الزراير تاني')}</button>`},
+  <div class="row">${B('do:ok',`${_('صح')} ${num('+'+PTS)}`,'green')}${B('do:no',`${_('غلط')} ${C.cfg.pen?num('-'+PTS/2):''}`,'red')}</div>${qcard(SEC?.q||C.q,SEC?.q?.a)}${vis()}<button class="lnk" data-a="do:free">${_('الغي الدوسة دي وافتح الزراير تاني')}</button>`},
 write(){if(isJ())return`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}<div class="banner">${num(C.sent.length)} ${_('من')} ${num(rank().filter(p=>p!==C.judge).length)} ${_('بعتوا إجابتهم')}</div>${B('do:stop',_('اقفل الإجابات وصحح'),'red wide')}`;
   return `${qcard(C.q)}${timer()}${sentTxt!=null?`<div class="banner g">${_('اتبعتت:')} ${esc(sentTxt)}</div><button class="lnk" data-a="edit">${_('عدّل إجابتك')}</button>`:`<input id="txt" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="${_('اكتب إجابتك')}" aria-label="${_('إجابتك')}">${B('sub',_('ابعت الإجابة'),'red wide')}`}`},
 mark(){if(!isJ())return`${qcard(C.q)}${idle(_('الهوست بيصحح'))}`;const s=SEC?.subs||{},k=Object.keys(s);
@@ -2347,6 +2351,9 @@ end(){const r=rank(),t=teams(),o=[r[1],r[0],r[2]],h=[92,130,64],c=['#1f4fd8','#e
   ${isO()?B('do:again',_('العبوا تاني'),'red wide'):'<p class="mut" style="text-align:center">'+_('مستنيين صاحب الأوضة يبدأ من جديد')+'</p>'}`}
 };
 const late=()=>{const o=C.buzz.ord.find(x=>x[0]===me.id);return o?`<p class="mut">${_('سبقك بـ')} ${num(((o[1]-C.buzz.ms)/1000).toFixed(2))} ${_('ثانية')}</p>`:''};
+const eye=o=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3"/>${o?'':'<path d="M4 20L20 4"/>'}</svg>`;
+const hidden=()=>C.hide||C.ph==='pick'||(C.ph==='buzz'&&C.from==='pick');
+const vis=()=>`<button class="btn wide vis ${hidden()?'':'on'}" data-a="do:vis">${eye(!hidden())}<span>${hidden()?_('اعرض السؤال للاعيبة'):_('اخفي السؤال عن اللاعيبة')}</span></button>`;
 const idle=t=>`<div class="who" style="margin:auto">${av(A(C.judge))}<h2>${t}</h2><p class="mut">${_('الهوست:')} ${N(C.judge)}</p></div>${judgeOff()}`;
 const missed=()=>C.bad?`<div class="banner r">${N(C.bad.p)} ${C.cfg.steal?_('غلط، واللعب يكمل'):_('غلط')}</div>`:'';
 function playQ(){const p=C.ph,b=C.buzz?.p,mineB=p==='buzz'&&b===me.id;
