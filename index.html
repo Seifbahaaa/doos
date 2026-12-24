@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>دوس! لعبة الزراير</title>
-<meta name="claude:search" content="Multiplayer buzzer trivia party game in Egyptian Arabic. One player hosts and judges, everyone else joins with a room code and uses their phone as a buzzer. General knowledge, football and picture questions (country flags, capitals and map outlines), with classic, rotating host, teams and everybody-answers modes. Bright yellow comic look with cartoon buzzer characters. Also known as a quiz buzzer or game show party game.">
+<meta name="claude:search" content="Multiplayer buzzer trivia party game in Egyptian Arabic and English. One player hosts and judges, everyone else joins with a room code and uses their phone as a buzzer. General knowledge, football and picture questions (country flags, capitals and map outlines), with classic, rotating host, teams and everybody-answers modes. Bright yellow comic look with cartoon buzzer characters. Also known as a quiz buzzer or game show party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffc629">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap">
@@ -22,7 +22,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 input,textarea{width:100%;min-height:52px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);font-size:17px}
 :focus-visible{outline:4px solid var(--blue);outline-offset:2px}
 .card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px}
-.col{display:flex;flex-direction:column;gap:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>.btn{flex:1 1 130px}
+.col{display:flex;flex-direction:column;gap:12px}.row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.row>.btn{flex:1 1 130px}
 .mut{color:var(--mut);font-size:15px}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,7 +32,9 @@ input,textarea{width:100%;min-height:52px;padding:10px 14px;border:3px solid var
 #home{min-height:100%;display:grid;grid-template-rows:auto 1fr}
 .stage{position:relative;overflow:hidden;padding:18px 16px 0;text-align:center;background:repeating-conic-gradient(from 0deg at 50% 82%,var(--bg) 0 10deg,var(--ray) 10deg 20deg)}
 .stage h1{font-size:clamp(76px,22vw,120px);line-height:.9;color:var(--red);-webkit-text-stroke:3px var(--line);paint-order:stroke fill;text-shadow:0 6px 0 var(--line)}
+[dir=ltr] .stage h1{font-size:clamp(60px,17vw,112px);line-height:1.05}
 .stage>p{font-weight:700;font-size:18px;margin-top:6px}
+#lang{position:absolute;top:12px;inset-inline-end:12px;z-index:4;min-height:44px;padding:4px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}
 .gang{display:flex;justify-content:center;align-items:flex-end;max-width:520px;margin:2px auto -16px}
 .gang svg{flex:1 1 0;width:0}.gang svg:nth-child(3){flex-grow:2.1;z-index:2;margin:0 -10px}
 .desk{background:var(--card);border-top:4px solid var(--line);padding:20px 16px 32px;position:relative;z-index:3}
@@ -43,7 +45,7 @@ input,textarea{width:100%;min-height:52px;padding:10px 14px;border:3px solid var
 label{font-weight:700;display:block;margin-bottom:6px}
 </style>
 <main id="home">
-  <div class="stage"><h1>دوس!</h1><p>أول واحد يدوس هو اللي يجاوب</p><div class="gang" id="gang"></div></div>
+  <div class="stage"><button id="lang" data-a="lang">English</button><h1>دوس!</h1><p>أول واحد يدوس هو اللي يجاوب</p><div class="gang" id="gang"></div></div>
   <div class="desk"><div class="col">
     <div id="resume"></div>
     <div><label for="name">اسمك</label><input id="name" maxlength="14" autocomplete="off" placeholder="اكتب اسمك"></div>
@@ -83,7 +85,7 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .tiles{position:absolute;inset:0;display:grid;grid-template:repeat(6,1fr)/repeat(8,1fr)}.tiles i{background:#1c1333;outline:1px solid #1c1333;transition:opacity .4s}.tiles i.x{opacity:0}
 .pic+h2{padding-block:12px 14px;text-align:center}.buzz.sm{min-height:220px}.buzz.sm svg{height:min(25vh,230px)}.buzz.sm p{font-size:28px}#oprev img{max-width:100%;max-height:150px;margin-top:8px;border-radius:10px}
 .ans{background:#d9f7e4;color:#08361d;padding:10px 16px;border-top:3px solid var(--line)}.ans b{font-size:20px}
-.bar{height:16px;border:3px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:100%;transform-origin:right}
+.bar{height:16px;border:3px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:100%;transform-origin:right}[dir=ltr] .bar i{transform-origin:left}
 .tm{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.tm .big{font-size:30px;min-width:1.6em;text-align:center}
 .buzz{flex:1 0 auto;margin:0 -14px -16px;min-height:max(46vh,250px);-webkit-touch-callout:none;display:grid;place-items:center;border:0;background:none;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
 .buzz svg{height:min(37vh,330px);width:auto;max-width:100%;overflow:visible}
@@ -94,7 +96,7 @@ label{font-weight:700;display:block;margin-bottom:6px}
 .banner{border:3px solid var(--line);border-radius:18px;padding:12px 16px;text-align:center;font-weight:700;background:var(--soft)}.banner.g{background:var(--green);color:#fff}.banner.r{background:var(--red);color:#fff}
 .lst{display:grid;gap:8px}.lst>*{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 12px;min-height:56px;text-align:start;width:100%}
 .lst svg{width:42px;height:42px;flex:none}.lst .g{flex:1}.lst b{display:block;overflow-wrap:anywhere}.lst .num{font-weight:700;font-size:20px}
-.lst .y{background:#d9f7e4;color:#08361d}.plus{color:var(--green)}.minus{color:var(--red)}:root[data-theme=dark] .plus{color:#6df0a5}
+.lst .y{background:#d9f7e4;color:#08361d}.plus{color:light-dark(#0c8145,#6df0a5)}.minus{color:light-dark(#c8161f,#ff9a9e)}
 .tick{width:44px;height:44px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:center;font-size:24px;font-weight:700;background:#fff;color:#1c1333}.y .tick{background:var(--green);color:#fff}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;text-align:center;font-weight:700}.pod svg{width:100%;max-width:130px;margin:auto}
 .pod div>i{display:block;border:3px solid var(--line);border-radius:14px 14px 0 0;font:400 40px/1.3 Lalezar,sans-serif;color:#fff}
@@ -945,7 +947,1058 @@ s|1|أستراليا|au
 s|2|الأرجنتين|ar
 s|3|أنجولا|ao
 s|2|الجزائر|dz
-s|3|ألبانيا|al`};</script>
+s|3|ألبانيا|al`};
+const RAW_EN={
+"g": [
+"What is the capital of Japan?|Tokyo",
+"What is the largest ocean in the world?|Pacific Ocean",
+"What is the fastest land animal?|Cheetah",
+"How many days are in a leap year?|366",
+"Which planet is closest to the Sun?|Mercury",
+"Which planet is called the Red Planet?|Mars",
+"What is the largest planet in the solar system?|Jupiter",
+"How many continents are there?|7",
+"How many colours are in a rainbow?|7",
+"What is the capital of France?|Paris",
+"What is the capital of Italy?|Rome",
+"Which city is the Statue of Liberty in?|New York",
+"Which country is the Leaning Tower of Pisa in?|Italy",
+"Which country is the Great Wall in?|China",
+"Who built the Great Pyramid of Giza?|King Khufu (Cheops)",
+"How many main pyramids stand on the Giza plateau?|3 (Khufu, Khafre and Menkaure)",
+"What is the tallest animal in the world?|Giraffe",
+"What is the largest animal in the world?|Blue whale",
+"How many legs does a spider have?|8",
+"What do bees make honey from?|Flower nectar",
+"What does a camel store in its hump?|Fat (not water)",
+"At what temperature in Celsius does water boil?|100",
+"At what temperature in Celsius does water freeze?|0 (zero)",
+"What is the chemical formula of water?|H2O",
+"Computers use a number system with two digits. Which two?|0 and 1",
+"Who painted the Mona Lisa?|Leonardo da Vinci",
+"Who wrote Romeo and Juliet?|Shakespeare",
+"How many players does a basketball team have on court?|5",
+"The Summer Olympics are held every how many years?|4",
+"How many rings are in the Olympic logo?|5",
+"What is the currency of Japan?|Yen",
+"What is the currency of Britain?|Pound sterling",
+"Which singer was called the Star of the East?|Umm Kulthum",
+"Which singer was nicknamed the Dark Nightingale?|Abdel Halim Hafez",
+"The Suez Canal links the Red Sea to which other sea?|Mediterranean Sea",
+"Which Egyptian governorate is the High Dam in?|Aswan",
+"What is the first surah in the order of the Quran?|Al-Fatiha",
+"How many surahs are in the Quran?|114",
+"Which month comes after Ramadan?|Shawwal",
+"How many letters are in the Arabic alphabet?|28",
+"How many seconds are in two minutes?|120",
+"What do the angles of a triangle add up to in degrees?|180",
+"What is the largest country in the world by area?|Russia",
+"Which country is the Taj Mahal in?|India",
+"Which bird is said to bury its head in the sand?|Ostrich",
+"What do pandas mainly eat?|Bamboo",
+"What colour do you get by mixing blue and yellow?|Green",
+"What colour do you get by mixing red and white?|Pink",
+"What is the capital of Australia?|Canberra",
+"What is the capital of Canada?|Ottawa",
+"What is the capital of Brazil?|Brasilia",
+"What is the capital of Turkey?|Ankara",
+"What is the capital of Morocco?|Rabat",
+"What is the smallest country in the world?|Vatican City",
+"What is the highest mountain in the world?|Everest",
+"What is the largest hot desert in the world?|Sahara",
+"Which sea does the Nile flow into?|Mediterranean Sea",
+"In which city do the White Nile and Blue Nile meet?|Khartoum",
+"Which lake does the Blue Nile rise from?|Lake Tana (Ethiopia)",
+"Who deciphered the Rosetta Stone?|Champollion",
+"Who discovered the tomb of Tutankhamun?|Howard Carter",
+"In what year was the tomb of Tutankhamun discovered?|1922",
+"In what year was the October War?|1973",
+"In what year did the Suez Canal open to ships?|1869",
+"In what year was the Suez Canal nationalised?|1956",
+"Who nationalised the Suez Canal?|Gamal Abdel Nasser",
+"Which Egyptian writer won the Nobel Prize in Literature in 1988?|Naguib Mahfouz",
+"Which Egyptian scientist won the Nobel Prize in Chemistry in 1999?|Ahmed Zewail",
+"Who wrote The Days (Al-Ayyam)?|Taha Hussein",
+"Who was called the Prince of Poets?|Ahmed Shawqi",
+"Who was called the Poet of the Nile?|Hafez Ibrahim",
+"Which leader won the Battle of Hattin?|Saladin (Salah ad-Din)",
+"Which leader defeated the Mongols at Ain Jalut?|Qutuz",
+"Who founded the city of Alexandria?|Alexander the Great",
+"Who led the conquest of Andalusia and has a mountain named after him?|Tariq ibn Ziyad",
+"Who was the first person to walk on the Moon?|Neil Armstrong",
+"In what year did people first land on the Moon?|1969",
+"Who was the first person in space?|Yuri Gagarin",
+"Who came up with the theory of relativity?|Einstein",
+"Who discovered the law of gravity?|Isaac Newton",
+"Who discovered penicillin?|Alexander Fleming",
+"How many bones are in the adult human body?|206",
+"What is the largest organ of the human body?|Skin",
+"What is the longest bone in the human body?|Femur (thigh bone)",
+"How many chambers does the human heart have?|4",
+"How many hearts does an octopus have?|3",
+"What is the most common gas in air?|Nitrogen",
+"What is the chemical symbol for gold?|Au",
+"What is the chemical symbol for iron?|Fe",
+"Which metal is liquid at room temperature?|Mercury",
+"What is the hardest natural material?|Diamond",
+"How many squares are on a chessboard?|64",
+"How many pieces does each chess player start with?|16",
+"How many players does a volleyball team have on court?|6",
+"Who founded Microsoft with Paul Allen?|Bill Gates",
+"Who founded Facebook?|Mark Zuckerberg",
+"What does the first W in www stand for?|World (World Wide Web)",
+"In what year did the first iPhone go on sale?|2007",
+"In what year did the Titanic sink?|1912",
+"In what year did World War Two end?|1945",
+"In what year did World War One begin?|1914",
+"In what year did the Berlin Wall fall?|1989",
+"Which country is the city of Petra in?|Jordan",
+"Which country is Machu Picchu in?|Peru",
+"Which city lies half in Asia and half in Europe?|Istanbul",
+"The Strait of Gibraltar separates Spain from which country?|Morocco",
+"Who painted The Starry Night?|Van Gogh",
+"Who created Sherlock Holmes?|Arthur Conan Doyle",
+"Who wrote the Harry Potter series?|J.K. Rowling",
+"Who sang Enta Omri?|Umm Kulthum",
+"Who composed the music of Enta Omri?|Mohamed Abdel Wahab",
+"What is the longest surah in the Quran?|Al-Baqarah",
+"What is the shortest surah in the Quran?|Al-Kawthar",
+"Turtle or frog: which one is a reptile?|Turtle",
+"What is the only mammal that can truly fly?|Bat",
+"In which sea creature does the male carry the babies and give birth?|Seahorse",
+"Which vitamin does the body make from sunlight?|Vitamin D",
+"What disease is caused by a lack of vitamin C?|Scurvy",
+"Which planet is famous for its rings?|Saturn",
+"Which country gave the Statue of Liberty to America?|France",
+"What is the capital of New Zealand?|Wellington",
+"What is the capital of Kazakhstan?|Astana",
+"What is the capital of Switzerland?|Bern",
+"What is the capital of Pakistan?|Islamabad",
+"What is the capital of Nigeria?|Abuja",
+"What is the capital of Myanmar?|Naypyidaw",
+"What is the deepest point in the oceans?|Mariana Trench (Challenger Deep)",
+"What is the deepest lake in the world?|Lake Baikal",
+"What is the highest mountain in Africa?|Kilimanjaro",
+"What is the highest mountain in Egypt?|Mount Catherine",
+"What is the largest island in the world?|Greenland",
+"What is the highest waterfall in the world?|Angel Falls (Venezuela)",
+"Which country used to be called Ceylon?|Sri Lanka",
+"Which country used to be called Burma?|Myanmar",
+"Which African country used to be called Abyssinia?|Ethiopia",
+"The Peace of Westphalia ended a war that lasted how many years?|30 years",
+"In what year was the Battle of Waterloo?|1815",
+"In what year was Constantinople conquered?|1453",
+"Which sultan conquered Constantinople?|Mehmed the Conqueror (Mehmed II)",
+"In what year did Granada fall?|1492",
+"Who founded the Umayyad Caliphate?|Muawiya (ibn Abi Sufyan)",
+"Which commander founded Cairo?|Jawhar (al-Siqilli)",
+"In what year AD was Cairo founded?|969",
+"Which king united Upper and Lower Egypt?|Menes (Narmer)",
+"Whose is the Step Pyramid at Saqqara?|King Djoser",
+"Who was the architect of Djoser's Step Pyramid?|Imhotep",
+"Which queen's temple is at Deir el-Bahari?|Hatshepsut",
+"Which king called for the worship of Aten?|Akhenaten",
+"Ramesses II fought the Battle of Kadesh against whom?|The Hittites",
+"Who wrote The Canon of Medicine?|Ibn Sina (Avicenna)",
+"Who wrote the Book of Optics?|Ibn al-Haytham (Alhazen)",
+"The word algorithm comes from the name of which scholar?|Al-Khwarizmi",
+"Who discovered the pulmonary circulation of the blood?|Ibn al-Nafis",
+"Who wrote the Muqaddimah and is seen as a founder of sociology?|Ibn Khaldun",
+"Who was the first woman to win a Nobel Prize?|Marie Curie",
+"Who wrote One Hundred Years of Solitude?|Gabriel Garcia Marquez",
+"Who wrote Les Miserables?|Victor Hugo",
+"Who wrote Crime and Punishment?|Dostoevsky",
+"Who sculpted the statue Egypt's Renaissance?|Mahmoud Mokhtar",
+"Who painted the ceiling of the Sistine Chapel?|Michelangelo",
+"Who painted Guernica?|Picasso",
+"Which composer kept writing music after going deaf?|Beethoven",
+"What is the smallest bone in the human body?|Stapes (stirrup bone, in the ear)",
+"Which organ produces insulin?|Pancreas",
+"Which blood type can be given to all others?|O negative",
+"Roughly how many kilometres per second is the speed of light?|300,000",
+"What is element number 1 in the periodic table?|Hydrogen",
+"What is the chemical symbol for sodium?|Na",
+"What is the chemical symbol for potassium?|K",
+"What is the most common gas in the Sun?|Hydrogen",
+"What is the hottest planet in the solar system?|Venus",
+"Roughly how many minutes does sunlight take to reach Earth?|8 minutes",
+"What is the unit of electrical resistance?|Ohm",
+"What is the square root of 144?|12",
+"What is the first even prime number?|2 (the only one)",
+"Which city hosted the first modern Olympics in 1896?|Athens",
+"What is the longest river in Europe?|Volga",
+"How many Arab League countries are in Africa?|10",
+"In what year was the Arab League founded?|1945",
+"What is the official currency of Switzerland?|Swiss franc",
+"Which country does coffee originally come from?|Ethiopia",
+"What was Disney's first full-length animated film?|Snow White and the Seven Dwarfs",
+"Who directed the Egyptian film The Night of Counting the Years (The Mummy)?|Shadi Abdel Salam",
+"Who directed the Egyptian film The Land (Al-Ard)?|Youssef Chahine"
+],
+"f": [
+"How many players does a football team have on the pitch?|11",
+"How many minutes is a football match, without added time?|90",
+"Who won the 2022 World Cup?|Argentina",
+"Which country hosted the 2022 World Cup?|Qatar",
+"Who won the 2018 World Cup?|France",
+"Who won the 2014 World Cup?|Germany",
+"Who won the 2010 World Cup?|Spain",
+"Where was the 2010 World Cup held?|South Africa",
+"Which club did Mohamed Salah join Liverpool from?|Roma",
+"Which country is Cristiano Ronaldo from?|Portugal",
+"At which European club did Messi spend most of his career?|Barcelona",
+"Whose stadium is Old Trafford?|Manchester United",
+"Whose stadium is Anfield?|Liverpool",
+"Whose stadium is the Santiago Bernabeu?|Real Madrid",
+"Whose stadium is Camp Nou?|Barcelona",
+"What is the match between Real Madrid and Barcelona called?|El Clasico",
+"Which Egyptian club is called the Red Castle?|Al Ahly",
+"Which Egyptian club is called the White Castle?|Zamalek",
+"Which Egyptian club is nicknamed the Dervishes?|Ismaily",
+"Which player is nicknamed the Flea?|Messi",
+"Which Brazilian player is nicknamed the Phenomenon?|Ronaldo Nazario",
+"What happens if a player gets two yellow cards in one match?|He is sent off (red card)",
+"What is it called when a player scores 3 goals in a match?|Hat-trick",
+"Which country is Neymar from?|Brazil",
+"Which country is Luka Modric from?|Croatia",
+"Which national team does Kylian Mbappe play for?|France",
+"Which country is Erling Haaland from?|Norway",
+"Which country is Robert Lewandowski from?|Poland",
+"What colour does the Italian national team play in?|Blue",
+"What is the nickname of the Egyptian national team?|The Pharaohs",
+"What is the nickname of the Brazilian national team?|Selecao (the Samba Boys)",
+"What is the nickname of the Moroccan national team?|Atlas Lions",
+"What is the nickname of the Algerian national team?|Desert Warriors (the Greens)",
+"Which English club is nicknamed the Gunners?|Arsenal",
+"Which Italian club is nicknamed the Old Lady?|Juventus",
+"Which two clubs play at the San Siro?|Milan and Inter",
+"Which German club plays at the Allianz Arena?|Bayern Munich",
+"Who scored the Hand of God goal?|Maradona",
+"What is the short name for video refereeing?|VAR",
+"Which national team did Pele play for?|Brazil",
+"Who is the only player allowed to handle the ball in his own box?|Goalkeeper",
+"What shirt number did Aboutrika wear at Al Ahly?|22",
+"In what year was the first World Cup?|1930",
+"Which country hosted the first World Cup?|Uruguay",
+"Who won the first World Cup?|Uruguay",
+"Who won the 2006 World Cup?|Italy",
+"Who won the 2002 World Cup?|Brazil",
+"Which two countries hosted the 2002 World Cup?|South Korea and Japan",
+"Who won the 1998 World Cup?|France",
+"Who won the 1994 World Cup?|Brazil",
+"Who missed Italy's last penalty in the 1994 final?|Roberto Baggio",
+"Who won the 1986 World Cup?|Argentina",
+"Which country hosted the 1986 World Cup?|Mexico",
+"Who scored the winning goal in the 2010 World Cup final?|Iniesta",
+"Who scored the winning goal in the 2014 World Cup final?|Mario Gotze",
+"What was the score when Germany beat Brazil in the 2014 semi-final?|7-1",
+"Who scored a hat-trick in the 2022 World Cup final?|Mbappe",
+"Who was top scorer at the 2022 World Cup?|Mbappe (8 goals)",
+"Who was top scorer at the 2018 World Cup?|Harry Kane",
+"Who was top scorer at the 2014 World Cup?|James Rodriguez",
+"Who won the Golden Ball for best player at the 2018 World Cup?|Modric",
+"Who did Zidane headbutt in the 2006 final?|Materazzi",
+"Who sang Waka Waka for the 2010 World Cup?|Shakira",
+"What was the official ball of the 2010 World Cup called?|Jabulani",
+"What was the name of the octopus that predicted 2010 World Cup matches?|Paul",
+"Which was the first African and Arab team to reach a World Cup semi-final?|Morocco (2022)",
+"Who coached Morocco at the 2022 World Cup?|Walid Regragui",
+"Which Arab team beat Argentina at the 2022 World Cup?|Saudi Arabia (2-1)",
+"Who scored Egypt's penalty against the Netherlands at the 1990 World Cup?|Magdy Abdelghani",
+"How many times had Egypt won the Africa Cup of Nations by 2010?|7",
+"Who coached Egypt to the 2006, 2008 and 2010 African titles?|Hassan Shehata",
+"Who coached Egypt to the 1998 African title?|Mahmoud El-Gohary",
+"Who scored Egypt's winner in the 2008 African final?|Aboutrika",
+"Who scored Egypt's winner in the 2010 African final?|Gedo",
+"Who did Egypt beat in the 2010 African final?|Ghana",
+"Who won the 2019 Africa Cup of Nations, held in Egypt?|Algeria",
+"Who beat Egypt in the African final in Cameroon in February 2022?|Senegal",
+"Who scored the goal against Congo that sent Egypt to the 2018 World Cup?|Mohamed Salah",
+"At which Egyptian league club did Mohamed Salah start?|Al Mokawloon Al Arab (Arab Contractors)",
+"What was Mohamed Salah's first European club?|Basel",
+"How many Premier League goals did Salah score in 2017-2018?|32",
+"In what year was Al Ahly founded?|1907",
+"In what year was Zamalek founded?|1911",
+"Who scored Al Ahly's famous winner in the 2020 African final?|Afsha",
+"What was the score of the 2020 African final between Al Ahly and Zamalek?|2-1 to Al Ahly",
+"Which Al Ahly player was nicknamed Bibo?|Mahmoud El Khatib",
+"Which country is former Al Ahly coach Manuel Jose from?|Portugal",
+"What is Shikabala's real name?|Mahmoud Abdel Razek",
+"Which Egyptian player was nicknamed the Little Fox?|Hazem Emam",
+"Which Egyptian club is nicknamed Sayed El Balad?|Al Ittihad Alexandria",
+"Who won the 2005 Champions League after being 3-0 down?|Liverpool",
+"Who did Liverpool face in the 2005 Istanbul final?|Milan",
+"Who won the 2012 Champions League?|Chelsea",
+"Who won the 2023 Champions League?|Manchester City",
+"Who scored in the 2023 Champions League final?|Rodri",
+"Who won the 2025 Champions League?|Paris Saint-Germain (PSG)",
+"What was the score when Bayern beat Barcelona in the 2020 Champions League?|8-2",
+"What was the score of Barcelona's comeback against PSG in 2017?|6-1",
+"Who scored Barcelona's sixth goal against PSG in 2017?|Sergi Roberto",
+"Who scored Real Madrid's last-gasp equaliser in the 2014 final?|Sergio Ramos",
+"Who scored an overhead kick in the 2018 Champions League final against Liverpool?|Gareth Bale",
+"Which coach won the treble with Inter in 2010?|Jose Mourinho",
+"Which club won the Premier League in 2016 as a huge surprise?|Leicester City",
+"Who coached Leicester to the title in 2016?|Claudio Ranieri",
+"Which club won the 2003-2004 Premier League without losing?|Arsenal",
+"Who scored the 93:20 goal that won Manchester City the 2012 title?|Aguero",
+"Who is the Premier League's all-time top scorer with 260 goals?|Alan Shearer",
+"How many million euros did PSG pay for Neymar?|222 million",
+"Who did Suarez bite at the 2014 World Cup?|Chiellini",
+"Who won the 2018 Ballon d'Or?|Modric",
+"Who won the 2007 Ballon d'Or?|Kaka",
+"Who won the 2006 Ballon d'Or?|Cannavaro",
+"Who won the 2005 Ballon d'Or?|Ronaldinho",
+"Who won the 2022 Ballon d'Or?|Karim Benzema",
+"Who won the 2024 Ballon d'Or?|Rodri",
+"Who won the 2025 Ballon d'Or?|Ousmane Dembele",
+"Which African player won the Ballon d'Or in 1995?|George Weah",
+"Who won Euro 2004 as a surprise?|Greece",
+"Who won Euro 2016?|Portugal",
+"Who won Euro 2024?|Spain",
+"Who won Euro 2020?|Italy",
+"How many metres from goal is the penalty spot?|11 metres",
+"What is the fewest players a team needs for a match to go on?|7",
+"Which Egyptian goalkeeper played at a World Cup aged 45?|Essam El Hadary",
+"Which big Portuguese club did Cristiano Ronaldo start at?|Sporting Lisbon (Sporting CP)",
+"Which German was nicknamed the Kaiser?|Beckenbauer",
+"Maradona was the star of which Italian club?|Napoli",
+"Which German club has a stand called the Yellow Wall?|Borussia Dortmund",
+"Which English club's anthem is You'll Never Walk Alone?|Liverpool",
+"In what year did Sir Alex Ferguson retire from coaching?|2013",
+"Who was top scorer at the 1958 World Cup with 13 goals?|Just Fontaine",
+"How old was Pele when he won his first World Cup?|17",
+"Who won the 1950 World Cup at the Maracana?|Uruguay",
+"Who scored a hat-trick in the 1966 World Cup final?|Geoff Hurst",
+"Who was top scorer at the 1982 World Cup?|Paolo Rossi",
+"Who was top scorer at the 1998 World Cup?|Davor Suker",
+"Which Russian scored 5 goals in one match at the 1994 World Cup?|Oleg Salenko",
+"Who won the Golden Ball for best player at the 2010 World Cup?|Diego Forlan",
+"Which goalkeeper was named best player at the 2002 World Cup?|Oliver Kahn",
+"Which was the first Arab and African team to play at a World Cup?|Egypt (1934)",
+"Which was the first African team to win a World Cup match?|Tunisia (against Mexico, 1978)",
+"Which was the first Arab and African team to get past a World Cup group stage?|Morocco (1986)",
+"Which Arab team beat West Germany at the 1982 World Cup?|Algeria",
+"Which Saudi player scored a famous goal against Belgium in 1994?|Saeed Al-Owairan",
+"Which was the first African team to reach a World Cup quarter-final?|Cameroon (1990)",
+"Who did Senegal beat in the opening match of the 2002 World Cup?|France",
+"Who missed Ghana's penalty against Uruguay at the 2010 World Cup?|Asamoah Gyan",
+"Who won the 2007 Asian Cup?|Iraq",
+"Who scored for Iraq in the 2007 Asian Cup final?|Younis Mahmoud",
+"Yellow and red cards were first used at which World Cup?|1970",
+"Who won the 1978 World Cup?|Argentina",
+"Who won the 1974 World Cup?|West Germany",
+"In what year did Egypt win its first Africa Cup of Nations?|1957",
+"Who did Egypt beat in the 2006 African final?|Ivory Coast",
+"Who did Egypt beat in the 1998 African final?|South Africa",
+"Who won the 2012 Africa Cup of Nations?|Zambia",
+"Who beat Egypt in the 2017 African final?|Cameroon",
+"Which was the first Egyptian club to win the African club championship?|Ismaily (1969)",
+"Where did Al Ahly finish at the 2006 Club World Cup?|Third",
+"Which Egyptian won African Footballer of the Year in 1983?|Mahmoud El Khatib",
+"What was Zamalek's first name?|Qasr El Nil",
+"Who won the first five European Cups?|Real Madrid",
+"Which English club won back-to-back European Cups in 1979 and 1980?|Nottingham Forest",
+"Which was the first British club to win the European Cup?|Celtic (1967)",
+"Who won the Champions League with three clubs: Ajax, Real Madrid and Milan?|Seedorf",
+"Who did Porto beat in the 2004 Champions League final?|Monaco",
+"Who scored Manchester United's two goals in the 1999 final?|Sheringham and Solskjaer",
+"Who was Zidane's famous 2002 final goal against?|Bayer Leverkusen",
+"Which Romanian club won the 1986 European Cup?|Steaua Bucharest",
+"Who is the only goalkeeper to win the Ballon d'Or?|Lev Yashin",
+"Who was the first winner of the Ballon d'Or in 1956?|Stanley Matthews",
+"Who won the 2003 Ballon d'Or?|Pavel Nedved",
+"Who won the 2004 Ballon d'Or?|Shevchenko",
+"Who won the 2001 Ballon d'Or?|Michael Owen",
+"Who won the 1999 Ballon d'Or?|Rivaldo",
+"Who won Euro 1992 after coming in to replace Yugoslavia?|Denmark",
+"Who won Euro 1988?|Netherlands (Holland)",
+"Who scored France's golden goal in the Euro 2000 final?|Trezeguet",
+"Who scored for Portugal in the Euro 2016 final?|Eder",
+"At which Euro did Panenka take his famous penalty?|1976",
+"In which season did Blackburn win the Premier League?|1994-1995",
+"How many Premier League goals did Haaland score in 2022-2023?|36",
+"Who did Lewandowski score 5 goals in 9 minutes against in 2015?|Wolfsburg",
+"How many goals did Messi score in the whole of 2012?|91",
+"How many metres wide is a goal?|7.32",
+"How many metres high is a goal?|2.44",
+"How many metres away must the wall stand at a free kick?|9.15",
+"Which Brazilian goalkeeper scored more than 100 goals?|Rogerio Ceni",
+"What is Pele's real name?|Edson (Arantes do Nascimento)",
+"Which number was Johan Cruyff famous for at Ajax and with the Netherlands?|14",
+"Which Argentine club was Messi at as a boy?|Newell's Old Boys",
+"On which island was Cristiano Ronaldo born?|Madeira",
+"Who scored for Argentina in the 2021 Copa America final?|Di Maria",
+"Which English club is nicknamed the Toffees?|Everton",
+"Which English club is nicknamed the Magpies?|Newcastle"
+],
+"p": [
+"Albania",
+"Algeria",
+"Andorra",
+"Angola",
+"Antigua and Barbuda",
+"Argentina",
+"Armenia",
+"Australia",
+"Austria",
+"Azerbaijan",
+"Bahamas",
+"Bahrain",
+"Bangladesh",
+"Barbados",
+"Belarus",
+"Belgium",
+"Belize",
+"Benin",
+"Bhutan",
+"Bolivia",
+"Bosnia and Herzegovina (Bosnia)",
+"Botswana",
+"Brazil",
+"Brunei",
+"Bulgaria",
+"Burkina Faso",
+"Burundi",
+"Cape Verde",
+"Cambodia",
+"Cameroon",
+"Canada",
+"Central African Republic",
+"Chile",
+"China",
+"Colombia",
+"Comoros",
+"Congo (Brazzaville)",
+"Costa Rica",
+"Ivory Coast (Cote d'Ivoire)",
+"Croatia",
+"Cuba",
+"Cyprus",
+"Czech Republic (Czechia)",
+"North Korea",
+"DR Congo (Kinshasa)",
+"Denmark",
+"Djibouti",
+"Dominica",
+"Dominican Republic",
+"Ecuador",
+"Egypt",
+"El Salvador",
+"Equatorial Guinea",
+"Eritrea",
+"Estonia",
+"Eswatini (Swaziland)",
+"Ethiopia",
+"Fiji",
+"Finland",
+"France",
+"Gabon",
+"Gambia",
+"Georgia",
+"Germany",
+"Ghana",
+"Greece",
+"Grenada",
+"Guatemala",
+"Guinea",
+"Guinea-Bissau",
+"Guyana",
+"Haiti",
+"Honduras",
+"Hungary",
+"Iceland",
+"India",
+"Indonesia (same as the flag of Monaco)",
+"Iran",
+"Iraq",
+"Ireland",
+"Israel",
+"Italy",
+"Jamaica",
+"Japan",
+"Jordan",
+"Kazakhstan",
+"Kenya",
+"Kiribati",
+"Kuwait",
+"Kyrgyzstan",
+"Laos",
+"Latvia",
+"Lebanon",
+"Lesotho",
+"Liberia",
+"Libya",
+"Liechtenstein",
+"Lithuania",
+"Luxembourg",
+"Madagascar",
+"Malawi",
+"Malaysia",
+"Maldives",
+"Mali",
+"Malta",
+"Marshall Islands",
+"Mauritania",
+"Mauritius",
+"Mexico",
+"Micronesia",
+"Moldova",
+"Mongolia",
+"Montenegro",
+"Morocco",
+"Mozambique",
+"Myanmar (Burma)",
+"Namibia",
+"Nauru",
+"Nepal",
+"Netherlands (Holland)",
+"New Zealand",
+"Nicaragua",
+"Niger",
+"Nigeria",
+"North Macedonia",
+"Norway",
+"Oman",
+"Pakistan",
+"Palau",
+"Panama",
+"Papua New Guinea",
+"Paraguay",
+"Peru",
+"Philippines",
+"Poland",
+"Portugal",
+"Qatar",
+"South Korea",
+"Romania (same as the flag of Chad)",
+"Russia",
+"Rwanda",
+"Saint Kitts and Nevis",
+"Saint Lucia",
+"Saint Vincent",
+"Samoa",
+"San Marino",
+"Sao Tome and Principe",
+"Saudi Arabia",
+"Senegal",
+"Serbia",
+"Seychelles",
+"Sierra Leone",
+"Singapore",
+"Slovakia",
+"Slovenia",
+"Solomon Islands",
+"Somalia",
+"South Africa",
+"South Sudan",
+"Spain",
+"Sri Lanka",
+"Sudan",
+"Suriname",
+"Sweden",
+"Switzerland",
+"Syria",
+"Tajikistan",
+"Tanzania",
+"Thailand",
+"East Timor (Timor-Leste)",
+"Togo",
+"Tonga",
+"Trinidad and Tobago",
+"Tunisia",
+"Turkey",
+"Turkmenistan",
+"Tuvalu",
+"Uganda",
+"Ukraine",
+"United Arab Emirates (UAE)",
+"United Kingdom (Britain)",
+"United States (America)",
+"Uruguay",
+"Uzbekistan",
+"Vanuatu",
+"Venezuela",
+"Vietnam",
+"Yemen",
+"Zambia",
+"Zimbabwe",
+"Vatican City",
+"Palestine",
+"Cairo (Egypt)",
+"Riyadh (Saudi Arabia)",
+"Abu Dhabi (United Arab Emirates)",
+"Rabat (Morocco)",
+"Tunis (Tunisia)",
+"Algiers (Algeria)",
+"Tripoli (Libya)",
+"Khartoum (Sudan)",
+"Baghdad (Iraq)",
+"Amman (Jordan)",
+"Beirut (Lebanon)",
+"Damascus (Syria)",
+"Kuwait City (Kuwait)",
+"Doha (Qatar)",
+"Manama (Bahrain)",
+"Muscat (Oman)",
+"Sanaa (Yemen)",
+"Washington (United States)",
+"London (United Kingdom)",
+"Paris (France)",
+"Berlin (Germany)",
+"Rome (Italy)",
+"Madrid (Spain)",
+"Lisbon (Portugal)",
+"Brasilia (Brazil)",
+"Buenos Aires (Argentina)",
+"Tokyo (Japan)",
+"Beijing (China)",
+"Seoul (South Korea)",
+"New Delhi (India)",
+"Ankara (Turkey)",
+"Ottawa (Canada)",
+"Canberra (Australia)",
+"Bern (Switzerland)",
+"Stockholm (Sweden)",
+"Athens (Greece)",
+"Amsterdam (Netherlands)",
+"Brussels (Belgium)",
+"Moscow (Russia)",
+"Tehran (Iran)",
+"Mexico City (Mexico)",
+"Abuja (Nigeria)",
+"Dakar (Senegal)",
+"Accra (Ghana)",
+"Yaounde (Cameroon)",
+"Kyiv (Ukraine)",
+"Islamabad (Pakistan)",
+"Mogadishu (Somalia)",
+"Nouakchott (Mauritania)",
+"Vienna (Austria)",
+"Copenhagen (Denmark)",
+"Oslo (Norway)",
+"Helsinki (Finland)",
+"Reykjavik (Iceland)",
+"Dublin (Ireland)",
+"Warsaw (Poland)",
+"Prague (Czech Republic)",
+"Budapest (Hungary)",
+"Bucharest (Romania)",
+"Sofia (Bulgaria)",
+"Zagreb (Croatia)",
+"Belgrade (Serbia)",
+"Sarajevo (Bosnia and Herzegovina)",
+"Tirana (Albania)",
+"Bratislava (Slovakia)",
+"Ljubljana (Slovenia)",
+"Tallinn (Estonia)",
+"Riga (Latvia)",
+"Vilnius (Lithuania)",
+"Nicosia (Cyprus)",
+"Valletta (Malta)",
+"Santiago (Chile)",
+"Bogota (Colombia)",
+"Lima (Peru)",
+"Montevideo (Uruguay)",
+"Asuncion (Paraguay)",
+"Quito (Ecuador)",
+"Caracas (Venezuela)",
+"Havana (Cuba)",
+"Kingston (Jamaica)",
+"San Jose (Costa Rica)",
+"Jakarta (Indonesia)",
+"Kuala Lumpur (Malaysia)",
+"Bangkok (Thailand)",
+"Hanoi (Vietnam)",
+"Manila (Philippines)",
+"Dhaka (Bangladesh)",
+"Kathmandu (Nepal)",
+"Wellington (New Zealand)",
+"Pyongyang (North Korea)",
+"Ulaanbaatar (Mongolia)",
+"Tbilisi (Georgia)",
+"Yerevan (Armenia)",
+"Baku (Azerbaijan)",
+"Astana (Kazakhstan)",
+"Tashkent (Uzbekistan)",
+"Minsk (Belarus)",
+"Addis Ababa (Ethiopia)",
+"Nairobi (Kenya)",
+"Kampala (Uganda)",
+"Kigali (Rwanda)",
+"Kinshasa (DR Congo)",
+"Lusaka (Zambia)",
+"Harare (Zimbabwe)",
+"Luanda (Angola)",
+"Maputo (Mozambique)",
+"Antananarivo (Madagascar)",
+"Bamako (Mali)",
+"Ouagadougou (Burkina Faso)",
+"Niamey (Niger)",
+"Asmara (Eritrea)",
+"Juba (South Sudan)",
+"Djibouti (Djibouti)",
+"Moroni (Comoros)",
+"England",
+"Scotland",
+"Wales",
+"European Union",
+"United Nations",
+"Arab League",
+"Hong Kong",
+"Greenland",
+"Faroe Islands",
+"Puerto Rico",
+"Zimbabwe",
+"Zambia",
+"Yemen",
+"Vietnam",
+"Vanuatu",
+"Uzbekistan",
+"Uruguay",
+"United States",
+"United Kingdom",
+"United Arab Emirates",
+"Uganda",
+"Turkmenistan",
+"Turkey",
+"Tunisia",
+"Trinidad and Tobago",
+"Togo",
+"East Timor",
+"Thailand",
+"Tanzania",
+"Tajikistan",
+"Switzerland",
+"Sweden",
+"Eswatini",
+"Suriname",
+"Sri Lanka",
+"Spain",
+"South Korea",
+"South Africa",
+"Solomon Islands",
+"Slovakia",
+"Slovenia",
+"Sierra Leone",
+"Senegal",
+"Saudi Arabia",
+"Rwanda",
+"Romania",
+"Portugal",
+"Poland",
+"Philippines",
+"Peru",
+"Paraguay",
+"Papua New Guinea",
+"Panama",
+"Oman",
+"Norway",
+"North Korea",
+"Nigeria",
+"Niger",
+"Nicaragua",
+"New Zealand",
+"Netherlands",
+"Nepal",
+"Namibia",
+"Mozambique",
+"Montenegro",
+"Mongolia",
+"Moldova",
+"Mexico",
+"Mauritania",
+"Mali",
+"Malaysia",
+"Malawi",
+"Madagascar",
+"North Macedonia",
+"Lithuania",
+"Libya",
+"Liberia",
+"Lesotho",
+"Lebanon",
+"Latvia",
+"Laos",
+"Kyrgyzstan",
+"Kenya",
+"Kazakhstan",
+"Jordan",
+"Japan",
+"Jamaica",
+"Italy",
+"Ireland",
+"Iraq",
+"Iran",
+"Indonesia",
+"Iceland",
+"Hungary",
+"Honduras",
+"Haiti",
+"Guinea-Bissau",
+"Guinea",
+"Guatemala",
+"Greece",
+"Ghana",
+"Germany",
+"Gambia",
+"Gabon",
+"France",
+"Finland",
+"Fiji",
+"Ethiopia",
+"Estonia",
+"Eritrea",
+"Equatorial Guinea",
+"El Salvador",
+"Egypt",
+"Ecuador",
+"Dominican Republic",
+"Djibouti",
+"Denmark",
+"Czech Republic",
+"Cuba",
+"Croatia",
+"Ivory Coast",
+"Costa Rica",
+"DR Congo",
+"Congo",
+"Colombia",
+"Chile",
+"Central African Republic",
+"Cape Verde",
+"Canada",
+"Cameroon",
+"Cambodia",
+"Myanmar",
+"Burundi",
+"Burkina Faso",
+"Bulgaria",
+"Brunei",
+"Brazil",
+"Botswana",
+"Bosnia and Herzegovina",
+"Bolivia",
+"Bhutan",
+"Benin",
+"Belize",
+"Belgium",
+"Belarus",
+"Bangladesh",
+"Bahamas",
+"Austria",
+"Australia",
+"Argentina",
+"Angola",
+"Algeria",
+"Albania"
+]
+};
+const UI_EN={
+"معلومات عامة": "General knowledge",
+"كورة": "Football",
+"صور": "Pictures",
+"سؤال الهوست": "Host's question",
+"سهل": "Easy",
+"وسط": "Medium",
+"صعب": "Hard",
+"أعلام": "Flags",
+"عواصم بالعلم": "Capitals by flag",
+"خريطة الدولة": "Country maps",
+"واضحة": "Clear",
+"متغبّشة": "Blurred",
+"ممسوح منها": "Partly hidden",
+"قطعة منها": "Zoomed in",
+"العلم ده بتاع مين؟": "Whose flag is this?",
+"علم أنهي دولة؟": "Which country's flag is this?",
+"إيه عاصمة الدولة دي؟": "What is the capital of this country?",
+"أنهي دولة شكلها كده؟": "Which country has this shape?",
+"لاعب": "Player",
+"حمادة": "Max",
+"بسبوسة": "Cookie",
+"كابتن ماجد": "Captain Joe",
+"أبو العريف": "Mr Know",
+"زيزو": "Zizo",
+"لوزة": "Nutty",
+" (آلي)": " (bot)",
+"مش فاكر": "I forgot",
+"عديها": "Pass",
+"على طرف لساني": "Tip of my tongue",
+"الصورة بتحمّل…": "Loading the picture…",
+"مفيش اتصال أونلاين هنا. تقدر تجرب بلاعبين آليين بس.": "No online connection here. You can only try it with bots.",
+"مقدرناش نوصل للأوضة. جرّب نت تاني.": "Couldn't reach the room. Try another connection.",
+"الهوست خرّجك من الأوضة": "The host removed you from the room",
+"، ": ", ",
+"اسمع السؤال من الهوست": "Listen to the host for the question",
+"الإجابة:": "Answer:",
+"الأحمر": "Red",
+"الأزرق": "Blue",
+"هوست ثابت": "Fixed host",
+"واحد بيسأل ويحكم طول اللعبة": "One person asks and judges the whole game",
+"الهوست بيلف": "Rotating host",
+"كل واحد ييجي عليه الدور يحكم": "Everyone takes a turn judging",
+"فرق": "Teams",
+"أحمر ضد أزرق، والغلطة تقفل الفريق": "Red against blue. A wrong answer locks out the team",
+"الكل يجاوب": "Everyone answers",
+"كله يكتب إجابته والهوست يصحح": "Everyone types an answer and the host marks them",
+"متصل": "Connected",
+"بيحاول يتصل": "Connecting",
+"سؤال": "Question",
+"القايمة": "Menu",
+"النت عند صاحب الأوضة قطع": "The room owner lost connection",
+"مش لاقيين الأوضة": "Can't find the room",
+"بندخلك الأوضة…": "Joining the room…",
+"هنرجّعك لوحدنا أول ما يرجع. نقاطك محفوظة.": "You'll be back as soon as it returns. Your points are safe.",
+"اتأكد من الكود، وإن صاحب الأوضة فاتح اللعبة.": "Check the code, and that the room owner has the game open.",
+"ارجع للأول": "Back to start",
+"الهوست فصل.": "The host dropped out.",
+"امسك التحكيم": "Take over judging",
+"كود الأوضة": "Room code",
+"ابعته واتساب": "Send on WhatsApp",
+"انسخ اللينك": "Copy link",
+"الهوست": "Host",
+"إنت": "You",
+"غيّر فريقي": "Switch my team",
+"اخلط الفرق": "Shuffle teams",
+"ابدأ اللعبة": "Start game",
+"مستنيين لاعب واحد على الأقل": "Waiting for at least one player",
+"طريقة اللعب": "Game mode",
+"الأقسام": "Categories",
+"نوع الصور": "Picture types",
+"العلم يظهر": "Show the flag",
+"بيوضح شوية بشوية كل ما الوقت يعدي": "It gets clearer as time passes",
+"الصعوبة": "Difficulty",
+"عدد الأسئلة": "Number of questions",
+"الهوست يتغير كل": "Host changes every",
+"سؤالين": "2 questions",
+"3 أسئلة": "3 questions",
+"5 أسئلة": "5 questions",
+"وقت السؤال بالثانية": "Seconds per question",
+"مفتوح": "No limit",
+"وقت الإجابة بعد الدوسة": "Seconds to answer after buzzing",
+"الزراير تفتح": "Buzzers open",
+"مع السؤال على طول": "With the question",
+"لما الهوست يفتحها": "When the host opens them",
+"الإجابة الغلط": "Wrong answers",
+"تخصم نص النقاط": "Lose half the points",
+"من غير خصم": "Lose nothing",
+"الباقي يكمل": "Others can still answer",
+"السؤال يخلص": "Question ends",
+"نص السؤال": "Question text",
+"يظهر عند الكل": "Everyone sees it",
+"الهوست بس يقراه": "Only the host reads it",
+"ضيف لاعب آلي للتجربة": "Add a bot to try it out",
+"هيبدأ اللعبة.": "will start the game.",
+"،": ",",
+" و": " and ",
+"سؤال.": "questions.",
+"الهوست بيختار السؤال": "The host is picking a question",
+"ثانية واحدة": "One second",
+"اعرض السؤال": "Show question",
+"غيّر السؤال": "Change question",
+"اكتب سؤالك": "Write your own",
+"هات سؤال من": "Get a question from",
+"الصورة تظهر": "Show the picture",
+"بصعوبة": "With difficulty",
+"اقرا السؤال، وافتح الزراير لما تخلص": "Read the question, then open the buzzers",
+"افتح الزراير": "Open buzzers",
+"الزراير مفتوحة، مستنيين حد يدوس": "Buzzers are open. Waiting for someone to buzz",
+"اكشف الإجابة": "Reveal answer",
+"الوقت خلص ومحدش جاوب": "Time's up and nobody answered",
+"10 ثواني كمان": "10 more seconds",
+"داس بعد": "Buzzed after",
+"ثانية": "seconds",
+"، وبعده": ", then",
+"كتب:": "Typed:",
+"وقته خلص، القرار ليك": "Their time is up. It's your call",
+"صح": "Right",
+"غلط": "Wrong",
+"الغي الدوسة دي وافتح الزراير تاني": "Cancel this buzz and reopen the buzzers",
+"من": "of",
+"بعتوا إجابتهم": "have answered",
+"اقفل الإجابات وصحح": "Close answers and mark them",
+"اتبعتت:": "Sent:",
+"عدّل إجابتك": "Edit your answer",
+"اكتب إجابتك": "Type your answer",
+"إجابتك": "Your answer",
+"ابعت الإجابة": "Send answer",
+"الهوست بيصحح": "The host is marking",
+"علّمنا اللي شكلها صح، والقرار ليك. دوس على الإجابة تغيّرها.": "We ticked the ones that look right, but it's your call. Tap an answer to change it.",
+"من غير إجابة": "No answer",
+"محدش بعت إجابة": "Nobody sent an answer",
+"اعتمد الدرجات": "Confirm marks",
+"برافو عليك": "Well done",
+"راحت عليك": "Not this time",
+"جابها": "got it",
+"جابوها صح": "got it right",
+"محدش جابها": "Nobody got it",
+"النتيجة النهائية": "Final result",
+"السؤال اللي بعده": "Next question",
+"رجّع آخر حكم": "Undo last call",
+"مستنيين الهوست": "Waiting for the host",
+"تعادل!": "It's a draw!",
+"الأحمر كسب!": "Red wins!",
+"الأزرق كسب!": "Blue wins!",
+"كسب!": "wins!",
+"خلصت": "Game over",
+"العبوا تاني": "Play again",
+"مستنيين صاحب الأوضة يبدأ من جديد": "Waiting for the room owner to start again",
+"سبقك بـ": "Beat you by",
+"الهوست:": "Host:",
+"غلط، والباقي يكمل": "got it wrong. Others can still answer",
+"إنت الأول! قول إجابتك": "You're first! Say your answer",
+"وقتك خلص، القرار عند الهوست": "Your time is up. The host decides",
+"أو اكتبها للهوست": "Or type it for the host",
+"ابعتها": "Send",
+"داس الأول": "buzzed first",
+"بيجاوب دلوقتي": "Answering now",
+"إنت برّه السؤال ده": "You're out of this question",
+"استنى الهوست يفتحها": "Wait for the host to open it",
+"الوقت خلص": "Time's up",
+"وصلت!": "Got it!",
+"دوس!": "Buzz!",
+"اكتب اسمك الأول": "Type your name first",
+"الكود 5 أرقام": "The code is 5 digits",
+"لازم تختار واحد على الأقل": "Choose at least one",
+"وصلت للهوست": "Sent to the host",
+"تعالى العب": "Come play",
+"معانا، كود الأوضة": "with us. Room code",
+"اللينك اتنسخ": "Link copied",
+"سؤال من عندك": "Your own question",
+"السؤال": "Question",
+"الإجابة (ليك بس)": "Answer (only you see it)",
+"صورة من موبايلك (اختياري)": "Picture from your phone (optional)",
+"النقاط": "Points",
+"استخدمه": "Use it",
+"إلغاء": "Cancel",
+"أوضة": "Room",
+"شغّل الصوت": "Sound on",
+"اقفل الصوت": "Sound off",
+"انسخ لينك الدعوة": "Copy invite link",
+"خلّص اللعبة واعرض النتيجة": "End game and show result",
+"ارجع للإعدادات": "Back to settings",
+"رجّعني الهوست": "Make me host again",
+"اقفل الأوضة واخرج": "Close room and leave",
+"اخرج من الأوضة": "Leave room",
+"رجوع": "Back",
+"خليه هو الهوست": "Make them the host",
+"انقله الفريق التاني": "Move to the other team",
+"خرّجه من الأوضة": "Remove from room",
+"الصورة دي مفتحتش، جرّب صورة تانية": "That picture didn't open. Try another one",
+"بدري! استنى": "Too early! Wait",
+"زرار": "Buzzer",
+"ارجع لأوضة": "Back to room",
+"اكتب اسمك ودوس ادخل، الكود جاهز.": "Type your name and tap Join. The code is ready.",
+"أول واحد يدوس هو اللي يجاوب": "First to buzz gets to answer",
+"اسمك": "Your name",
+"اكتب اسمك": "Type your name",
+"زرارك": "Your buzzer",
+"اعمل أوضة وابقى الهوست": "Create a room and host",
+"أو ادخل بكود صاحبك": "Or join with a friend's code",
+"ادخل": "Join",
+"سؤال: معلومات عامة وكورة وصور. الهوست هو اللي بيحكم.": "questions: general knowledge, football and pictures. The host judges.",
+"دوس! لعبة الزراير": "Doos! Buzzer game"
+};</script>
 <script>
 {
 const $=s=>document.getElementById(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -953,13 +2006,18 @@ const rid=()=>Math.random().toString(36).slice(2,10), pick=a=>a[Math.random()*a.
 const store={get(k){try{return JSON.parse(localStorage.getItem('doos-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('doos-'+k,JSON.stringify(v))}catch{}}};
 const tab={get(){try{return JSON.parse(sessionStorage.getItem('doos-live'))}catch{return null}},set(v){try{sessionStorage.setItem('doos-live',JSON.stringify(v))}catch{}}};
 
+/* ---------- language: each phone picks its own ---------- */
+const EN_ON=(store.get('lang')||(/en$/.test(location.hash)?'en':'ar'))==='en', _=t=>EN_ON&&t in UI_EN?UI_EN[t]:t;
+if(EN_ON){document.documentElement.lang='en';document.documentElement.dir='ltr'}
+
 /* ---------- questions ---------- */
-const CAT={g:'معلومات عامة',f:'كورة',p:'صور',o:'سؤال الهوست'}, DIF={1:'سهل',2:'وسط',3:'صعب'};
-const BANK=['g','f'].flatMap(c=>RAW[c].trim().split('\n').map((l,i)=>{const[d,t,a]=l.split('|');return{id:c+i,c,d:+d,t,a}}));
-const KIND={f:'أعلام',k:'عواصم بالعلم',s:'خريطة الدولة'},FX={none:'واضحة',blur:'متغبّشة',tiles:'ممسوح منها',crop:'قطعة منها'};
-RAW.p.trim().split('\n').forEach(l=>{const[k,d,a,pic,x]=l.split('|');BANK.push({id:'p'+k+pic,c:'p',k,d:+d,a,pic,t:k==='f'?(x?'العلم ده بتاع مين؟':'علم أنهي دولة؟'):k==='k'?'إيه عاصمة الدولة دي؟':'أنهي دولة شكلها كده؟'})});
+const CAT={g:_('معلومات عامة'),f:_('كورة'),p:_('صور'),o:_('سؤال الهوست')}, DIF={1:_('سهل'),2:_('وسط'),3:_('صعب')};
+const BANK=['g','f'].flatMap(c=>RAW[c].trim().split('\n').map((l,i)=>{const[d,t,a]=l.split('|');const[te,ae]=RAW_EN[c][i].split('|');return{id:c+i,c,d:+d,t,a,te,ae}}));
+const KIND={f:_('أعلام'),k:_('عواصم بالعلم'),s:_('خريطة الدولة')},FX={none:_('واضحة'),blur:_('متغبّشة'),tiles:_('ممسوح منها'),crop:_('قطعة منها')};
+const PQ={f:['علم أنهي دولة؟',"Which country's flag is this?"],x:['العلم ده بتاع مين؟','Whose flag is this?'],k:['إيه عاصمة الدولة دي؟','What is the capital of this country?'],s:['أنهي دولة شكلها كده؟','Which country has this shape?']};
+RAW.p.trim().split('\n').forEach((l,i)=>{const[k,d,a,pic,x]=l.split('|'),[t,te]=PQ[x||k];BANK.push({id:'p'+k+pic,c:'p',k,d:+d,a,pic,t,te,ae:RAW_EN.p[i]})});
 let PICS=null;const loadPics=()=>PICS?0:fetch('pics.json').then(r=>r.json()).then(j=>{PICS=j;cache.mid=null;render()}).catch(()=>setTimeout(loadPics,3000));
-const norm=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\w\u0621-\u064A ]/g,' ').split(/\s+/).map(w=>w.replace(/^ال(?=..)/,'')).filter(Boolean).join(' ');
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/(\d),(?=\d)/g,'$1').replace(/[\u0300-\u036f]|\bthe\b/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0655ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\w\u0621-\u064A ]/g,' ').split(/\s+/).map(w=>w.replace(/^ال(?=..)/,'')).filter(Boolean).join(' ');
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=r}return p[b.length]};
 const looksRight=(x,a)=>{const n=norm(x);if(!n)return false;const full=norm(a.replace(/\(.*?\)/g,'')),alts=[full,norm(a),...[...a.matchAll(/\((.*?)\)/g)].map(m=>norm(m[1]))];return alts.some(v=>v===n||(!/^\d/.test(v)&&((n.length>3&&(v.split(' ').includes(n)||v.includes(n)))||(v.length>3&&n.includes(v))||(v.length>4&&lev(n,v)<=1))))};
 
@@ -1038,7 +2096,7 @@ class Engine{
     if(ch)this.push()}
   push(){const S=this.S;S.v++;S.run=this.dl?1:0;S.left=this.dl?Math.max(0,this.dl-this.now()):0;
     const vis=['reveal','mark'].includes(S.ph)||((S.cfg.show||this.q?.pic)&&S.ph!=='pick'),q=this.q;
-    const s={...S,q:q&&S.ph!=='lobby'&&S.ph!=='end'?{c:q.c,d:q.d,t:vis?q.t:'',...(vis&&q.pic?{pic:q.pic,k:q.k,fx:q.fx}:{}),a:S.ph==='reveal'?q.a:''}:null,sent:Object.keys(this.subs)};
+    const s={...S,q:q&&S.ph!=='lobby'&&S.ph!=='end'?{c:q.c,d:q.d,t:vis?q.t:'',te:vis?q.te:'',ae:S.ph==='reveal'?q.ae:'',...(vis&&q.pic?{pic:q.pic,k:q.k,fx:q.fx}:{}),a:S.ph==='reveal'?q.a:''}:null,sent:Object.keys(this.subs)};
     const sec={q,subs:this.subs,marks:this.marks,undo:!!this.snap};
     this.net?.send({k:'st',s});if(S.judge!==S.owner)this.net?.send({k:'sec',to:S.judge,v:sec});
     this.local?.(JSON.parse(JSON.stringify(s)),S.judge===S.owner?JSON.parse(JSON.stringify(sec)):null);
@@ -1047,7 +2105,7 @@ class Engine{
     if(m.k==='hi'){this.hi(p,m);return}
     if(m.i){this.net?.send({k:'ack',i:m.i,to:p});if(this.done.has(m.i))return;this.done.add(m.i)}
     if(!this.S.pl[p])return;const f='do_'+m.k;if(typeof this[f]==='function'&&this[f](p,m)!==false)this.push()}
-  hi(p,m){if(m.t)this.net?.send({k:'pong',to:p,t:m.t});if(+m.r>0)(this.rtt??={})[p]=clamp(+m.r,0,3000);const S=this.S,o=S.pl[p],n=String(m.n||'لاعب').slice(0,14),a=(+m.av||0)%10;
+  hi(p,m){if(m.t)this.net?.send({k:'pong',to:p,t:m.t});if(+m.r>0)(this.rtt??={})[p]=clamp(+m.r,0,3000);const S=this.S,o=S.pl[p],n=String(m.n||_('لاعب')).slice(0,14),a=(+m.av||0)%10;
     if(this.ban?.has(p)){this.net?.send({k:'kick',to:p});return}
     if(!o){if(Object.keys(S.pl).length>=24)return;S.pl[p]={n,av:a,sc:0,tm:this.smallTeam(),on:1};this.push()}
     else if(o.n!==n||o.av!==a||!o.on){Object.assign(o,{n,av:a,on:1});this.push()}else if(m.ask)this.push()}
@@ -1061,7 +2119,7 @@ class Engine{
   do_take(p){if(!this.O(p))return false;this.S.judge=p}
   do_kick(p,m){if(!this.O(p)&&!this.J(p)||m.to===this.S.owner||m.to===p)return false;(this.ban??=new Set()).add(m.to);delete this.S.pl[m.to];delete this.subs[m.to];this.net?.send({k:'kick',to:m.to});
     if(this.S.judge===m.to)this.S.judge=this.S.owner;if(this.S.buzz?.p===m.to&&this.S.ph==='buzz')this.reopen()}
-  do_bot(p){if(!this.O(p)||this.S.ph!=='lobby')return false;const names=['حمادة','بسبوسة','كابتن ماجد','أبو العريف','زيزو','لوزة'],k=Object.values(this.S.pl).filter(x=>x.bot).length;if(k>=5)return false;this.S.pl['bot'+rid()]={n:names[k]+' (آلي)',av:(3+k*2)%10,sc:0,tm:this.smallTeam(),on:1,bot:1}}
+  do_bot(p){if(!this.O(p)||this.S.ph!=='lobby')return false;const names=[_('حمادة'),_('بسبوسة'),_('كابتن ماجد'),_('أبو العريف'),_('زيزو'),_('لوزة')],k=Object.values(this.S.pl).filter(x=>x.bot).length;if(k>=5)return false;this.S.pl['bot'+rid()]={n:names[k]+_(' (آلي)'),av:(3+k*2)%10,sc:0,tm:this.smallTeam(),on:1,bot:1}}
   do_mix(p){if(!this.O(p))return false;this.players().sort(()=>Math.random()-.5).forEach((x,i)=>this.S.pl[x].tm=i%2)}
   do_start(p){const S=this.S;if(!this.O(p)||S.ph!=='lobby')return false;if(this.live().length<1)return false;
     for(const x in S.pl)S.pl[x].sc=0;S.qn=0;S.tot=S.cfg.n;this.snap=null;
@@ -1105,9 +2163,9 @@ class Engine{
   openB(ms){const S=this.S;S.openId++;S.ph='open';S.buzz=null;this.bz=[];this.clock(ms);const o=S.openId;
     this.players().filter(x=>S.pl[x].bot).forEach(x=>{const w=1800+Math.random()*7000;setTimeout(()=>{if(S.openId===o)this.do_buzz(x,{o,ms:w})},w)})}
   reopen(){this.openB(this.rem)}
-  botSay(){return Math.random()<.55?this.q.a:pick(['مش فاكر','عديها','على طرف لساني'])}
+  botSay(){return Math.random()<.55?(EN_ON&&this.q.ae||this.q.a):pick([_('مش فاكر'),_('عديها'),_('على طرف لساني')])}
   botWrite(){const o=this.S.qn;this.players().filter(x=>this.S.pl[x].bot).forEach(x=>setTimeout(()=>{if(this.S.qn===o){this.do_sub(x,{t:this.botSay()});this.push()}},1500+Math.random()*5000))}
-  toMark(){this.dl=0;this.S.ph='mark';for(const x in this.subs)this.marks[x]=looksRight(this.subs[x],this.q.k==='k'?this.q.a.replace(/ \(.*/,''):this.q.a)?1:0}
+  toMark(){this.dl=0;this.S.ph='mark';for(const x in this.subs)this.marks[x]=[this.q.a,this.q.ae].some(a=>a&&looksRight(this.subs[x],this.q.k==='k'?a.replace(/ \(.*/,''):a))?1:0}
   give(p,n){this.S.pl[p].sc+=n;this.qd[p]=(this.qd[p]||0)+n}
   save(){const S=this.S,sc={};for(const x in S.pl)sc[x]=S.pl[x].sc;this.snap=JSON.parse(JSON.stringify({sc,q:this.q,qd:this.qd,S:{ph:S.ph,out:S.out,buzz:S.buzz,say:S.say,res:null,bad:null}}))}
   reveal(ok){this.dl=0;this.S.ph='reveal';this.S.res={ok,d:this.qd}}
@@ -1128,7 +2186,7 @@ function picHtml(q,clear){
   const own=q.k==='o',src=own?OWN[q.pic]:q.k!=='s'?PICS?.f[q.pic]:0,fx=clear?'none':FX[q.fx]?q.fx:'none';let in_;
   if(q.k==='s')in_=PICS?.s[q.pic]?`<svg viewBox="0 0 240 180"><path d="${PICS.s[q.pic]}"/></svg>`:'';
   else in_=src?`<img alt="" draggable="false" src="${src.startsWith('data:')?src:'data:image/svg+xml,'+encodeURIComponent(src).replace(/'/g,'%27')}">`:'';
-  if(!in_){if(own)needImg(q.pic);return'<div class="pic wait">الصورة بتحمّل…</div>'}
+  if(!in_){if(own)needImg(q.pic);return'<div class="pic wait">'+_('الصورة بتحمّل…')+'</div>'}
   const h=hashN(q.pic);
   if(fx==='tiles'){const o=[...Array(TW*TH).keys()].map(i=>[hashN(q.pic+i*7919),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),at=[];o.forEach((c,k)=>at[c]=k);in_+=`<div class="tiles">${at.map(k=>`<i data-t="${k}"></i>`).join('')}</div>`}
   return`<div class="pic ${q.k==='s'?'map':''} ${own?'own':''}" data-fx="${fx}" ${fx==='crop'?`style="--ox:${20+h%60}%;--oy:${25+(h>>8)%50}%"`:''}>${in_}</div>`}
@@ -1158,7 +2216,7 @@ async function enter(c,host,old){
   if(host){srv=new Engine(c,me.id,old);srv.local=(s,sec)=>{if(sec)SEC=sec;gotState(s)};srv.hi(me.id,me);srv.push()}else render();
   try{navigator.wakeLock?.request('screen').then(l=>wl=l).catch(()=>{})}catch{}
   try{const n=await openNet(c,host,host?m=>srv?.recv(m):fromSrv,s=>{on=s;if(s)hello(1);render()});if(code!==c){n.close();return}net=n;if(srv)srv.net=n;hello(1)}
-  catch{toast(host?'مفيش اتصال أونلاين هنا. تقدر تجرب بلاعبين آليين بس.':'مقدرناش نوصل للأوضة. جرّب نت تاني.',5000);if(!host){goHome()}}
+  catch{toast(host?_('مفيش اتصال أونلاين هنا. تقدر تجرب بلاعبين آليين بس.'):_('مقدرناش نوصل للأوضة. جرّب نت تاني.'),5000);if(!host){goHome()}}
   timers=[setInterval(()=>hello(!C),2500),setInterval(retry,400),setInterval(()=>{if(!srv){const d=performance.now()-lastSt>9000?1:0;if(d!==dead){dead=d;render()}}},1000)];
 }
 function retry(){const n=performance.now();for(const[i,o]of outbox)if(n-o.t>800){if(++o.n>9)outbox.delete(i);else{o.t=n;net?.send({...o.m})}}}
@@ -1167,7 +2225,7 @@ function goHome(){leaveNet();C=null;tab.set(null);try{history.replaceState(null,
 function fromSrv(m){
   if(m.k==='ack'){if(m.to===me.id)outbox.delete(m.i);return}
   if(m.k==='pong'){if(m.to===me.id){const d=performance.now()-m.t;rtt=rtt?rtt*.6+d*.4:d}return}
-  if(m.k==='kick'){if(m.to===me.id){goHome();toast('الهوست خرّجك من الأوضة')}return}
+  if(m.k==='kick'){if(m.to===me.id){goHome();toast(_('الهوست خرّجك من الأوضة'))}return}
   if(m.k==='img'){if(m.v&&/^own[a-z0-9]+$/.test(m.v.id)&&okImg(m.v.d)){OWN[m.v.id]=m.v.d;cache.mid=null;render()}return}
   if(m.k==='sec'){if(m.to===me.id){SEC=m.v;render()}return}
   if(m.k==='st'&&m.s)gotState(m.s)}
@@ -1192,75 +2250,75 @@ function effects(p){
 function confetti(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$('conf').innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;background:${COL[i%9]};animation-delay:${Math.random()*.8}s"></i>`).join('');setTimeout(()=>$('conf').innerHTML='',3600)}
 
 /* ---------- views ---------- */
-const N=p=>esc(C.pl[p]?.n||'لاعب'),A=p=>C.pl[p]?.av||0,B=(a,t,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
+const N=p=>esc(C.pl[p]?.n||_('لاعب')),A=p=>C.pl[p]?.av||0,B=(a,t,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
 const num=n=>`<span class="num">${n}</span>`,sg=n=>`<span class="num ${n<0?'minus':'plus'}">${n>0?'+':''}${n}</span>`;
 const timer=()=>C.dl?`<div class="tm"><div class="bar"><i data-bar></i></div><span class="big num" data-sec></span></div>`:'';
-const qcard=(q,ans)=>`<article class="qc ${q.c}"><header>${IC[q.c]}<span>${CAT[q.c]}${KIND[q.k]?'، '+KIND[q.k]:''}</span><span>${DIF[q.d]} · ${num(q.d*100)}</span></header>${q.pic?picHtml(q,['reveal','mark'].includes(C.ph)):''}<h2>${q.t?esc(q.t):'اسمع السؤال من الهوست'}</h2>${ans?`<div class="ans">الإجابة: <b>${esc(ans)}</b></div>`:''}</article>`;
+const qcard=(q,ans)=>`<article class="qc ${q.c}"><header>${IC[q.c]}<span>${CAT[q.c]}${KIND[q.k]?_('، ')+KIND[q.k]:''}</span><span>${DIF[q.d]} · ${num(q.d*100)}</span></header>${q.pic?picHtml(q,['reveal','mark'].includes(C.ph)):''}<h2>${q.t?esc(EN_ON&&q.te||q.t):_('اسمع السؤال من الهوست')}</h2>${ans?`<div class="ans">${_('الإجابة:')} <b>${esc(EN_ON&&q.ae||ans)}</b></div>`:''}</article>`;
 const rank=()=>Object.keys(C.pl).filter(p=>C.cfg.mode==='rondo'||p!==C.judge).sort((a,b)=>C.pl[b].sc-C.pl[a].sc);
 const teams=()=>{const t=[0,0];rank().forEach(p=>t[C.pl[p].tm]+=C.pl[p].sc);return t};
-const vs=()=>{const t=teams();return`<div class="vs"><div>الأحمر<div class="big num">${t[0]}</div></div><div>الأزرق<div class="big num">${t[1]}</div></div></div>`};
-const MODE={classic:['هوست ثابت','واحد بيسأل ويحكم طول اللعبة'],rondo:['الهوست بيلف','كل واحد ييجي عليه الدور يحكم'],teams:['فرق','أحمر ضد أزرق، والغلطة تقفل الفريق'],points:['الكل يجاوب','كله يكتب إجابته والهوست يصحح']};
+const vs=()=>{const t=teams();return`<div class="vs"><div>${_('الأحمر')}<div class="big num">${t[0]}</div></div><div>${_('الأزرق')}<div class="big num">${t[1]}</div></div></div>`};
+const MODE={classic:[_('هوست ثابت'),_('واحد بيسأل ويحكم طول اللعبة')],rondo:[_('الهوست بيلف'),_('كل واحد ييجي عليه الدور يحكم')],teams:[_('فرق'),_('أحمر ضد أزرق، والغلطة تقفل الفريق')],points:[_('الكل يجاوب'),_('كله يكتب إجابته والهوست يصحح')]};
 
 function render(){
   if($('game').hidden)return;
-  put('top',`<span class="dot ${on&&!dead?'on':''}" title="${on?'متصل':'بيحاول يتصل'}"></span><span class="big num">${esc(code)}</span>${C&&C.qn&&C.ph!=='lobby'&&C.ph!=='end'?`<span class="mut">سؤال ${num(C.qn+' / '+C.tot)}</span>`:''}<span class="sp"></span>${C&&C.ph!=='lobby'&&!isJ()&&C.pl[me.id]?`<span class="big num">${C.pl[me.id].sc}</span>`:''}<button class="ico" data-a="menu" aria-label="القايمة">${IC.menu}</button>`);
+  put('top',`<span class="dot ${on&&!dead?'on':''}" title="${on?_('متصل'):_('بيحاول يتصل')}"></span><span class="big num">${esc(code)}</span>${C&&C.qn&&C.ph!=='lobby'&&C.ph!=='end'?`<span class="mut">${_('سؤال')} ${num(C.qn+' / '+C.tot)}</span>`:''}<span class="sp"></span>${C&&C.ph!=='lobby'&&!isJ()&&C.pl[me.id]?`<span class="big num">${C.pl[me.id].sc}</span>`:''}<button class="ico" data-a="menu" aria-label="${_('القايمة')}">${IC.menu}</button>`);
   const f=document.activeElement,fid=f&&$('mid').contains(f)?f.id:'';
   if(put('mid',!C||dead?waitView():VIEW[C.ph]())){if(fid&&$(fid)){$(fid).focus();try{$(fid).setSelectionRange(99,99)}catch{}}const t=$('txt');if(t)t.value=draft;picTick()}
   put('foot',C&&!['lobby','end'].includes(C.ph)?rank().map(p=>`<button class="pl ${p===me.id?'me':''} ${C.pl[p].on?'':'off'} ${C.cfg.mode==='teams'?'t'+C.pl[p].tm:''}" data-a="who:${p}">${av(A(p))}<span><b>${N(p)}</b>${num(C.pl[p].sc)}</span></button>`).join(''):'');
 }
-const waitView=()=>`<div class="who" style="margin:auto">${av(me.av,'z')}<h2>${dead&&C?'النت عند صاحب الأوضة قطع':performance.now()-lastSt>9000?'مش لاقيين الأوضة':'بندخلك الأوضة…'}</h2><p class="mut">${dead&&C?'هنرجّعك لوحدنا أول ما يرجع. نقاطك محفوظة.':'اتأكد من الكود، وإن صاحب الأوضة فاتح اللعبة.'}</p><button class="lnk" data-a="home">ارجع للأول</button></div>`;
-const judgeOff=()=>isO()&&!isJ()&&!C.pl[C.judge]?.on?`<div class="banner">الهوست فصل. ${B('take','امسك التحكيم','blue')}</div>`:'';
+const waitView=()=>`<div class="who" style="margin:auto">${av(me.av,'z')}<h2>${dead&&C?_('النت عند صاحب الأوضة قطع'):performance.now()-lastSt>9000?_('مش لاقيين الأوضة'):_('بندخلك الأوضة…')}</h2><p class="mut">${dead&&C?_('هنرجّعك لوحدنا أول ما يرجع. نقاطك محفوظة.'):_('اتأكد من الكود، وإن صاحب الأوضة فاتح اللعبة.')}</p><button class="lnk" data-a="home">${_('ارجع للأول')}</button></div>`;
+const judgeOff=()=>isO()&&!isJ()&&!C.pl[C.judge]?.on?`<div class="banner">${_('الهوست فصل.')} ${B('take',_('امسك التحكيم'),'blue')}</div>`:'';
 const chips=(key,opts)=>`<div class="chips">${opts.map(([v,t])=>{const cur=C.cfg[key],p=Array.isArray(cur)?cur.includes(v):cur===v;return`<button data-a='cfg:${key}:${JSON.stringify(v)}' aria-pressed="${p}">${t}</button>`}).join('')}</div>`;
 const VIEW={
 lobby(){const c=C.cfg,ps=Object.keys(C.pl),live=ps.filter(p=>p!==C.judge&&C.pl[p].on);
   const link=!window.claude;
-  return `<div class="card col" style="text-align:center"><p class="mut">كود الأوضة</p><div class="big code">${esc(C.code)}</div>${link?`<div class="row">${B('wa','ابعته واتساب','green')}${B('copy','انسخ اللينك')}</div>`:''}</div>
-  <div class="plist">${ps.map(p=>`<button data-a="who:${p}" class="${C.pl[p].on?'':'off'} ${c.mode==='teams'&&p!==C.judge?'t'+C.pl[p].tm:''}">${av(A(p),C.pl[p].on?'':'z')}${N(p)}<small>${p===C.judge&&c.mode!=='rondo'?'الهوست':c.mode==='teams'?(C.pl[p].tm?'الأزرق':'الأحمر'):p===me.id?'إنت':'لاعب'}</small></button>`).join('')}</div>
-  ${c.mode==='teams'?`<div class="row">${isJ()?'':B('team','غيّر فريقي')}${isO()?B('mix','اخلط الفرق'):''}</div>`:''}
-  ${isO()?`${B('start',live.length?'ابدأ اللعبة':'مستنيين لاعب واحد على الأقل','red wide',live.length?'':'disabled')}
-  <div class="card set"><div><h3>طريقة اللعب</h3>${chips('mode',Object.entries(MODE).map(([k,v])=>[k,v[0]]))}<p class="mut" style="margin-top:6px">${MODE[c.mode][1]}</p></div>
-  <div><h3>الأقسام</h3>${chips('cats',[['g','معلومات عامة'],['f','كورة'],['p','صور']])}</div>
-  ${c.cats.includes('p')?`<div><h3>نوع الصور</h3>${chips('pk',Object.entries(KIND))}</div><div><h3>العلم يظهر</h3>${chips('fx',Object.entries(FX))}${c.fx==='none'?'':'<p class="mut" style="margin-top:6px">بيوضح شوية بشوية كل ما الوقت يعدي</p>'}</div>`:''}
-  <div><h3>الصعوبة</h3>${chips('dif',[[1,'سهل'],[2,'وسط'],[3,'صعب']])}</div>
-  <div><h3>عدد الأسئلة</h3>${chips('n',[5,10,15,20,30,50].map(n=>[n,n]))}</div>
-  ${c.mode==='rondo'?`<div><h3>الهوست يتغير كل</h3>${chips('rot',[[1,'سؤال'],[2,'سؤالين'],[3,'3 أسئلة'],[5,'5 أسئلة']])}</div>`:''}
-  <div><h3>وقت السؤال بالثانية</h3>${chips('qt',[[10,10],[20,20],[30,30],[60,60],[0,'مفتوح']])}</div>
-  ${c.mode==='points'?'':`<div><h3>وقت الإجابة بعد الدوسة</h3>${chips('at',[[5,5],[10,10],[15,15],[0,'مفتوح']])}</div>
-  <div><h3>الزراير تفتح</h3>${chips('auto',[[1,'مع السؤال على طول'],[0,'لما الهوست يفتحها']])}</div>
-  <div><h3>الإجابة الغلط</h3>${chips('pen',[[1,'تخصم نص النقاط'],[0,'من غير خصم']])}<div style="height:8px"></div>${chips('steal',[[1,'الباقي يكمل'],[0,'السؤال يخلص']])}</div>`}
-  <div><h3>نص السؤال</h3>${chips('show',[[1,'يظهر عند الكل'],[0,'الهوست بس يقراه']])}</div></div>
-  ${B('bot','ضيف لاعب آلي للتجربة','wide')}`:`<div class="banner">${N(C.owner)} هيبدأ اللعبة. ${MODE[c.mode][0]}، ${c.cats.map(k=>CAT[k]).join(' و')}، ${num(c.n)} سؤال.</div>`}`},
-pick(){if(!isJ())return idle('الهوست بيختار السؤال');const q=SEC?.q;if(!q)return idle('ثانية واحدة');
-  return `${qcard(q,q.a)}${B('do:show','اعرض السؤال','red wide')}
-  <div class="row">${B('swap','غيّر السؤال')}${B('own','اكتب سؤالك')}</div>
-  <div class="card set"><div><h3>هات سؤال من</h3><div class="chips"><button data-a="swap:g">معلومات عامة</button><button data-a="swap:f">كورة</button>${Object.entries(KIND).map(([k,v])=>`<button data-a="swap:p::${k}">${v}</button>`).join('')}</div></div>${q.pic&&q.k!=='s'?`<div><h3>الصورة تظهر</h3><div class="chips">${Object.entries(FX).map(([k,v])=>`<button data-a="fx:${k}" aria-pressed="${q.fx===k}">${v}</button>`).join('')}</div></div>`:''}<div><h3>بصعوبة</h3><div class="chips">${[1,2,3].map(d=>`<button data-a="swap:${q.c==='o'?'':q.c}:${d}:${q.k||''}">${DIF[d]}</button>`).join('')}</div></div></div>`},
-read(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">اقرا السؤال، وافتح الزراير لما تخلص</div>${B('do:unlock','افتح الزراير','red wide')}`:playQ()},
-open(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}${missed()}<div class="banner">الزراير مفتوحة، مستنيين حد يدوس</div>${B('do:reveal','اكشف الإجابة','wide')}`:playQ()},
-time(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">الوقت خلص ومحدش جاوب</div><div class="row">${B('do:reveal','اكشف الإجابة','red')}${B('do:more','10 ثواني كمان')}</div>`:playQ()},
+  return `<div class="card col" style="text-align:center"><p class="mut">${_('كود الأوضة')}</p><div class="big code">${esc(C.code)}</div>${link?`<div class="row">${B('wa',_('ابعته واتساب'),'green')}${B('copy',_('انسخ اللينك'))}</div>`:''}</div>
+  <div class="plist">${ps.map(p=>`<button data-a="who:${p}" class="${C.pl[p].on?'':'off'} ${c.mode==='teams'&&p!==C.judge?'t'+C.pl[p].tm:''}">${av(A(p),C.pl[p].on?'':'z')}${N(p)}<small>${p===C.judge&&c.mode!=='rondo'?_('الهوست'):c.mode==='teams'?(C.pl[p].tm?_('الأزرق'):_('الأحمر')):p===me.id?_('إنت'):_('لاعب')}</small></button>`).join('')}</div>
+  ${c.mode==='teams'?`<div class="row">${isJ()?'':B('team',_('غيّر فريقي'))}${isO()?B('mix',_('اخلط الفرق')):''}</div>`:''}
+  ${isO()?`${B('start',live.length?_('ابدأ اللعبة'):_('مستنيين لاعب واحد على الأقل'),'red wide',live.length?'':'disabled')}
+  <div class="card set"><div><h3>${_('طريقة اللعب')}</h3>${chips('mode',Object.entries(MODE).map(([k,v])=>[k,v[0]]))}<p class="mut" style="margin-top:6px">${MODE[c.mode][1]}</p></div>
+  <div><h3>${_('الأقسام')}</h3>${chips('cats',[['g',_('معلومات عامة')],['f',_('كورة')],['p',_('صور')]])}</div>
+  ${c.cats.includes('p')?`<div><h3>${_('نوع الصور')}</h3>${chips('pk',Object.entries(KIND))}</div><div><h3>${_('العلم يظهر')}</h3>${chips('fx',Object.entries(FX))}${c.fx==='none'?'':'<p class="mut" style="margin-top:6px">'+_('بيوضح شوية بشوية كل ما الوقت يعدي')+'</p>'}</div>`:''}
+  <div><h3>${_('الصعوبة')}</h3>${chips('dif',[[1,_('سهل')],[2,_('وسط')],[3,_('صعب')]])}</div>
+  <div><h3>${_('عدد الأسئلة')}</h3>${chips('n',[5,10,15,20,30,50].map(n=>[n,n]))}</div>
+  ${c.mode==='rondo'?`<div><h3>${_('الهوست يتغير كل')}</h3>${chips('rot',[[1,_('سؤال')],[2,_('سؤالين')],[3,_('3 أسئلة')],[5,_('5 أسئلة')]])}</div>`:''}
+  <div><h3>${_('وقت السؤال بالثانية')}</h3>${chips('qt',[[10,10],[20,20],[30,30],[60,60],[0,_('مفتوح')]])}</div>
+  ${c.mode==='points'?'':`<div><h3>${_('وقت الإجابة بعد الدوسة')}</h3>${chips('at',[[5,5],[10,10],[15,15],[0,_('مفتوح')]])}</div>
+  <div><h3>${_('الزراير تفتح')}</h3>${chips('auto',[[1,_('مع السؤال على طول')],[0,_('لما الهوست يفتحها')]])}</div>
+  <div><h3>${_('الإجابة الغلط')}</h3>${chips('pen',[[1,_('تخصم نص النقاط')],[0,_('من غير خصم')]])}<div style="height:8px"></div>${chips('steal',[[1,_('الباقي يكمل')],[0,_('السؤال يخلص')]])}</div>`}
+  <div><h3>${_('نص السؤال')}</h3>${chips('show',[[1,_('يظهر عند الكل')],[0,_('الهوست بس يقراه')]])}</div></div>
+  ${B('bot',_('ضيف لاعب آلي للتجربة'),'wide')}`:`<div class="banner">${N(C.owner)} ${_('هيبدأ اللعبة.')} ${MODE[c.mode][0]}${_('،')} ${c.cats.map(k=>CAT[k]).join(_(' و'))}${_('،')} ${num(c.n)} ${_('سؤال.')}</div>`}`},
+pick(){if(!isJ())return idle(_('الهوست بيختار السؤال'));const q=SEC?.q;if(!q)return idle(_('ثانية واحدة'));
+  return `${qcard(q,q.a)}${B('do:show',_('اعرض السؤال'),'red wide')}
+  <div class="row">${B('swap',_('غيّر السؤال'))}${B('own',_('اكتب سؤالك'))}</div>
+  <div class="card set"><div><h3>${_('هات سؤال من')}</h3><div class="chips"><button data-a="swap:g">${_('معلومات عامة')}</button><button data-a="swap:f">${_('كورة')}</button>${Object.entries(KIND).map(([k,v])=>`<button data-a="swap:p::${k}">${v}</button>`).join('')}</div></div>${q.pic&&q.k!=='s'?`<div><h3>${_('الصورة تظهر')}</h3><div class="chips">${Object.entries(FX).map(([k,v])=>`<button data-a="fx:${k}" aria-pressed="${q.fx===k}">${v}</button>`).join('')}</div></div>`:''}<div><h3>${_('بصعوبة')}</h3><div class="chips">${[1,2,3].map(d=>`<button data-a="swap:${q.c==='o'?'':q.c}:${d}:${q.k||''}">${DIF[d]}</button>`).join('')}</div></div></div>`},
+read(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">${_('اقرا السؤال، وافتح الزراير لما تخلص')}</div>${B('do:unlock',_('افتح الزراير'),'red wide')}`:playQ()},
+open(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}${missed()}<div class="banner">${_('الزراير مفتوحة، مستنيين حد يدوس')}</div>${B('do:reveal',_('اكشف الإجابة'),'wide')}`:playQ()},
+time(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">${_('الوقت خلص ومحدش جاوب')}</div><div class="row">${B('do:reveal',_('اكشف الإجابة'),'red')}${B('do:more',_('10 ثواني كمان'))}</div>`:playQ()},
 buzz(){const b=C.buzz.p;if(!isJ())return playQ();
-  return `<div class="who pop">${av(A(b))}<h2>${N(b)}</h2><p class="mut">داس بعد ${num((C.buzz.ms/1000).toFixed(2))} ثانية${C.buzz.ord.length?`، وبعده ${C.buzz.ord.map(o=>N(o[0])).join(' و')}`:''}</p></div>${C.say?`<div class="banner">كتب: ${esc(C.say)}</div>`:''}${timer()||(C.cfg.at?'<div class="banner">وقته خلص، القرار ليك</div>':'')}
-  <div class="row">${B('do:ok',`صح ${num('+'+SEC?.q?.d*100)}`,'green')}${B('do:no',`غلط ${C.cfg.pen?num('-'+SEC?.q?.d*50):''}`,'red')}</div>${qcard(SEC?.q||C.q,SEC?.q?.a)}<button class="lnk" data-a="do:free">الغي الدوسة دي وافتح الزراير تاني</button>`},
-write(){if(isJ())return`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}<div class="banner">${num(C.sent.length)} من ${num(rank().filter(p=>p!==C.judge).length)} بعتوا إجابتهم</div>${B('do:stop','اقفل الإجابات وصحح','red wide')}`;
-  return `${qcard(C.q)}${timer()}${sentTxt!=null?`<div class="banner g">اتبعتت: ${esc(sentTxt)}</div><button class="lnk" data-a="edit">عدّل إجابتك</button>`:`<input id="txt" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="اكتب إجابتك" aria-label="إجابتك">${B('sub','ابعت الإجابة','red wide')}`}`},
-mark(){if(!isJ())return`${qcard(C.q)}${idle('الهوست بيصحح')}`;const s=SEC?.subs||{},k=Object.keys(s);
-  return `${qcard(SEC.q,SEC.q.a)}<p class="mut">علّمنا اللي شكلها صح، والقرار ليك. دوس على الإجابة تغيّرها.</p><div class="lst">${k.map(p=>`<button class="${SEC.marks[p]?'y':''}" data-a="mark:${p}">${av(A(p))}<span class="g"><small>${N(p)}</small><b>${esc(s[p])||'من غير إجابة'}</b></span><span class="tick">${SEC.marks[p]?'✓':'✗'}</span></button>`).join('')||'<div>محدش بعت إجابة</div>'}</div>${B('do:done','اعتمد الدرجات','red wide')}`},
+  return `<div class="who pop">${av(A(b))}<h2>${N(b)}</h2><p class="mut">${_('داس بعد')} ${num((C.buzz.ms/1000).toFixed(2))} ${_('ثانية')}${C.buzz.ord.length?`${_('، وبعده')} ${C.buzz.ord.map(o=>N(o[0])).join(_(' و'))}`:''}</p></div>${C.say?`<div class="banner">${_('كتب:')} ${esc(C.say)}</div>`:''}${timer()||(C.cfg.at?'<div class="banner">'+_('وقته خلص، القرار ليك')+'</div>':'')}
+  <div class="row">${B('do:ok',`${_('صح')} ${num('+'+SEC?.q?.d*100)}`,'green')}${B('do:no',`${_('غلط')} ${C.cfg.pen?num('-'+SEC?.q?.d*50):''}`,'red')}</div>${qcard(SEC?.q||C.q,SEC?.q?.a)}<button class="lnk" data-a="do:free">${_('الغي الدوسة دي وافتح الزراير تاني')}</button>`},
+write(){if(isJ())return`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}<div class="banner">${num(C.sent.length)} ${_('من')} ${num(rank().filter(p=>p!==C.judge).length)} ${_('بعتوا إجابتهم')}</div>${B('do:stop',_('اقفل الإجابات وصحح'),'red wide')}`;
+  return `${qcard(C.q)}${timer()}${sentTxt!=null?`<div class="banner g">${_('اتبعتت:')} ${esc(sentTxt)}</div><button class="lnk" data-a="edit">${_('عدّل إجابتك')}</button>`:`<input id="txt" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="${_('اكتب إجابتك')}" aria-label="${_('إجابتك')}">${B('sub',_('ابعت الإجابة'),'red wide')}`}`},
+mark(){if(!isJ())return`${qcard(C.q)}${idle(_('الهوست بيصحح'))}`;const s=SEC?.subs||{},k=Object.keys(s);
+  return `${qcard(SEC.q,SEC.q.a)}<p class="mut">${_('علّمنا اللي شكلها صح، والقرار ليك. دوس على الإجابة تغيّرها.')}</p><div class="lst">${k.map(p=>`<button class="${SEC.marks[p]?'y':''}" data-a="mark:${p}">${av(A(p))}<span class="g"><small>${N(p)}</small><b>${esc(s[p])||_('من غير إجابة')}</b></span><span class="tick">${SEC.marks[p]?'✓':'✗'}</span></button>`).join('')||'<div>'+_('محدش بعت إجابة')+'</div>'}</div>${B('do:done',_('اعتمد الدرجات'),'red wide')}`},
 reveal(){const r=C.res,ok=r.ok,mine=r.d[me.id],ds=Object.keys(r.d);
-  return `${!isJ()&&mine!=null?`<div class="banner ${mine>0?'g':'r'}">${mine>0?'برافو عليك':'راحت عليك'} ${num((mine>0?'+':'')+mine)}</div>`:''}${ok.length===1?`<div class="who pop">${av(A(ok[0]))}<h2>${N(ok[0])} جابها</h2></div>`:`<h2 style="text-align:center;font-size:32px">${ok.length?`${num(ok.length)} جابوها صح`:'محدش جابها'}</h2>`}
+  return `${!isJ()&&mine!=null?`<div class="banner ${mine>0?'g':'r'}">${mine>0?_('برافو عليك'):_('راحت عليك')} ${num((mine>0?'+':'')+mine)}</div>`:''}${ok.length===1?`<div class="who pop">${av(A(ok[0]))}<h2>${N(ok[0])} ${_('جابها')}</h2></div>`:`<h2 style="text-align:center;font-size:32px">${ok.length?`${num(ok.length)} ${_('جابوها صح')}`:_('محدش جابها')}</h2>`}
   ${qcard(C.q,C.q.a||'—')}${C.cfg.mode==='teams'?vs():''}${ds.length?`<div class="lst">${ds.map(p=>`<div>${av(A(p))}<b class="g">${N(p)}</b>${sg(r.d[p])}</div>`).join('')}</div>`:''}
-  ${isJ()?`${B('do:next',C.qn>=C.tot?'النتيجة النهائية':'السؤال اللي بعده','red wide')}${SEC?.undo?'<button class="lnk" data-a="do:undo">رجّع آخر حكم</button>':''}`:judgeOff()||'<p class="mut" style="text-align:center">مستنيين الهوست</p>'}`},
+  ${isJ()?`${B('do:next',C.qn>=C.tot?_('النتيجة النهائية'):_('السؤال اللي بعده'),'red wide')}${SEC?.undo?'<button class="lnk" data-a="do:undo">'+_('رجّع آخر حكم')+'</button>':''}`:judgeOff()||'<p class="mut" style="text-align:center">'+_('مستنيين الهوست')+'</p>'}`},
 end(){const r=rank(),t=teams(),o=[r[1],r[0],r[2]],h=[92,130,64],c=['#1f4fd8','#e3262e','#0c8145'];
-  return `<h2 style="text-align:center;font-size:44px">${C.cfg.mode==='teams'?(t[0]===t[1]?'تعادل!':t[0]>t[1]?'الأحمر كسب!':'الأزرق كسب!'):r[0]?`${N(r[0])} كسب!`:'خلصت'}</h2>${C.cfg.mode==='teams'?vs():''}
+  return `<h2 style="text-align:center;font-size:44px">${C.cfg.mode==='teams'?(t[0]===t[1]?_('تعادل!'):t[0]>t[1]?_('الأحمر كسب!'):_('الأزرق كسب!')):r[0]?`${N(r[0])} ${_('كسب!')}`:_('خلصت')}</h2>${C.cfg.mode==='teams'?vs():''}
   <div class="pod">${o.map((p,i)=>p?`<div>${av(A(p))}<span>${N(p)}</span><br>${num(C.pl[p].sc)}<i style="height:${h[i]}px;background:${c[i]}">${[2,1,3][i]}</i></div>`:'<div></div>').join('')}</div>
   ${r.length>3?`<div class="lst">${r.slice(3).map((p,i)=>`<div><span class="num">${i+4}</span>${av(A(p))}<b class="g">${N(p)}</b>${num(C.pl[p].sc)}</div>`).join('')}</div>`:''}
-  ${isO()?B('do:again','العبوا تاني','red wide'):'<p class="mut" style="text-align:center">مستنيين صاحب الأوضة يبدأ من جديد</p>'}`}
+  ${isO()?B('do:again',_('العبوا تاني'),'red wide'):'<p class="mut" style="text-align:center">'+_('مستنيين صاحب الأوضة يبدأ من جديد')+'</p>'}`}
 };
-const late=()=>{const o=C.buzz.ord.find(x=>x[0]===me.id);return o?`<p class="mut">سبقك بـ ${num(((o[1]-C.buzz.ms)/1000).toFixed(2))} ثانية</p>`:''};
-const idle=t=>`<div class="who" style="margin:auto">${av(A(C.judge))}<h2>${t}</h2><p class="mut">الهوست: ${N(C.judge)}</p></div>${judgeOff()}`;
-const missed=()=>C.out.length&&C.bad?`<div class="banner r">${N(C.bad.p)} غلط، والباقي يكمل</div>`:'';
+const late=()=>{const o=C.buzz.ord.find(x=>x[0]===me.id);return o?`<p class="mut">${_('سبقك بـ')} ${num(((o[1]-C.buzz.ms)/1000).toFixed(2))} ${_('ثانية')}</p>`:''};
+const idle=t=>`<div class="who" style="margin:auto">${av(A(C.judge))}<h2>${t}</h2><p class="mut">${_('الهوست:')} ${N(C.judge)}</p></div>${judgeOff()}`;
+const missed=()=>C.out.length&&C.bad?`<div class="banner r">${N(C.bad.p)} ${_('غلط، والباقي يكمل')}</div>`:'';
 function playQ(){const p=C.ph,b=C.buzz?.p,out=C.out.includes(me.id),mineB=p==='buzz'&&b===me.id;
-  if(mineB)return `<div class="banner g pop" style="font-size:26px">إنت الأول! قول إجابتك</div>${timer()||(C.cfg.at?'<div class="banner">وقتك خلص، القرار عند الهوست</div>':'')}${qcard(C.q)}<input id="txt" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="أو اكتبها للهوست" aria-label="إجابتك">${B('say','ابعتها','blue wide')}`;
-  if(p==='buzz')return `${qcard(C.q)}<div class="who pop">${av(A(b))}<h2>${N(b)} داس الأول</h2>${late()}${C.say?`<p>كتب: ${esc(C.say)}</p>`:'<p class="mut">بيجاوب دلوقتي</p>'}</div>${timer()}${judgeOff()}`;
-  const go=p==='open'&&!out,t=out?'إنت برّه السؤال ده':p==='read'?'استنى الهوست يفتحها':p==='time'?'الوقت خلص':pressed?'وصلت!':'دوس!';
+  if(mineB)return `<div class="banner g pop" style="font-size:26px">${_('إنت الأول! قول إجابتك')}</div>${timer()||(C.cfg.at?'<div class="banner">'+_('وقتك خلص، القرار عند الهوست')+'</div>':'')}${qcard(C.q)}<input id="txt" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="${_('أو اكتبها للهوست')}" aria-label="${_('إجابتك')}">${B('say',_('ابعتها'),'blue wide')}`;
+  if(p==='buzz')return `${qcard(C.q)}<div class="who pop">${av(A(b))}<h2>${N(b)} ${_('داس الأول')}</h2>${late()}${C.say?`<p>${_('كتب:')} ${esc(C.say)}</p>`:'<p class="mut">'+_('بيجاوب دلوقتي')+'</p>'}</div>${timer()}${judgeOff()}`;
+  const go=p==='open'&&!out,t=out?_('إنت برّه السؤال ده'):p==='read'?_('استنى الهوست يفتحها'):p==='time'?_('الوقت خلص'):pressed?_('وصلت!'):_('دوس!');
   return `${qcard(C.q)}${timer()||(C.cfg.qt&&p!=='open'?'<div class="tm"><div class="bar"></div><span class="big num">&nbsp;</span></div>':'')}${missed()}<button class="buzz ${C.q.pic?'sm':''} ${go?(pressed?'dn':'go'):'zz'}" data-buzz ${go?'':'aria-disabled="true"'}><div>${av(me.av,go?'':'z')}<p>${t}</p></div></button>${judgeOff()}`}
 
 /* timers and countdown */
@@ -1271,36 +2329,37 @@ setInterval(()=>{picTick();if(!C?.dl)return;const l=Math.max(0,C.dl-performance.
 
 /* ---------- actions ---------- */
 const dlg=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
-const link=()=>location.href.split('#')[0].split('?')[0]+'#'+code;
-const ready=()=>{me.n=$('name').value.trim();if(!me.n){toast('اكتب اسمك الأول');$('name').focus();return false}store.set('me',me);return true};
+const link=()=>location.href.split('#')[0].split('?')[0]+'#'+code+(EN_ON?'en':'');
+const ready=()=>{me.n=$('name').value.trim();if(!me.n){toast(_('اكتب اسمك الأول'));$('name').focus();return false}store.set('me',me);return true};
 const digits=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
 let ownImg='';
 const ACT={
 create(){if(ready())enter(String(10000+Math.random()*90000|0),true)},
-join(){const c=digits($('code').value);if(c.length!==5){toast('الكود 5 أرقام');$('code').focus();return}if(ready())enter(c,false)},
+join(){const c=digits($('code').value);if(c.length!==5){toast(_('الكود 5 أرقام'));$('code').focus();return}if(ready())enter(c,false)},
 back(){const l=store.get('last');if(!l)return;const o=store.get('srv');enter(l.code,l.host,l.host&&o?.S?.code===l.code?o:null)},
 home(){goHome()},
 av(i){me.av=+i;store.set('me',me);home()},
-cfg(k,...v){v=JSON.parse(v.join(':'));const cur=C.cfg[k];if(Array.isArray(cur)){v=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v].sort();if(!v.length){toast('لازم تختار واحد على الأقل');return}}tell('cfg',{key:k,val:v})},
+cfg(k,...v){v=JSON.parse(v.join(':'));const cur=C.cfg[k];if(Array.isArray(cur)){v=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v].sort();if(!v.length){toast(_('لازم تختار واحد على الأقل'));return}}tell('cfg',{key:k,val:v})},
 start(){tell('start')},bot(){tell('bot')},mix(){tell('mix')},team(){tell('team')},take(){tell('take')},
 do(k){tell(k)},swap(c,d,kind){tell('swap',{c,d,kind})},fx(v){tell('fx',{v})},ofx(v){[...$('ofx').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='ofx:'+v))},mark(p){tell('mark',{to:p,v:!SEC.marks[p]})},
 sub(){const t=$('txt').value.trim();if(!t){$('txt').focus();return}draft=t;sentTxt=t;tell('sub',{t});render()},
 edit(){sentTxt=null;render();$('txt')?.focus()},
-say(){const t=$('txt').value.trim();if(t){tell('say',{t});toast('وصلت للهوست')}},
-wa(){const u='https://wa.me/?text='+encodeURIComponent(`تعالى العب "دوس!" معانا، كود الأوضة ${code}\n${link()}`);if(!window.open(u,'_blank'))location.href=u},
-copy(){navigator.clipboard?.writeText(link()).then(()=>toast('اللينك اتنسخ'),()=>toast(link(),8000))},
-own(){ownImg='';dlg(`<form class="col" data-f="own"><h2>سؤال من عندك</h2><div><label for="oq">السؤال</label><textarea id="oq" rows="3" maxlength="300" required></textarea></div><div><label for="oa">الإجابة (ليك بس)</label><input id="oa" maxlength="120" required></div><div><label for="oi">صورة من موبايلك (اختياري)</label><input id="oi" type="file" accept="image/*"><div id="oprev"></div></div><div id="ofxw" hidden><label>الصورة تظهر</label><div class="chips" id="ofx">${Object.entries(FX).map(([k,v])=>`<button type="button" data-a="ofx:${k}" aria-pressed="${k==='none'}">${v}</button>`).join('')}</div></div><div><label>النقاط</label><div class="chips" id="od">${[1,2,3].map(d=>`<button type="button" data-a="od:${d}" aria-pressed="${d===2}">${d*100}</button>`).join('')}</div></div><div class="row"><button class="btn red">استخدمه</button>${B('x','إلغاء','','type="button"')}</div></form>`)},
+say(){const t=$('txt').value.trim();if(t){tell('say',{t});toast(_('وصلت للهوست'))}},
+wa(){const u='https://wa.me/?text='+encodeURIComponent(`${_('تعالى العب')} "${_('دوس!')}" ${_('معانا، كود الأوضة')} ${code}\n${link()}`);if(!window.open(u,'_blank'))location.href=u},
+copy(){navigator.clipboard?.writeText(link()).then(()=>toast(_('اللينك اتنسخ')),()=>toast(link(),8000))},
+own(){ownImg='';dlg(`<form class="col" data-f="own"><h2>${_('سؤال من عندك')}</h2><div><label for="oq">${_('السؤال')}</label><textarea id="oq" rows="3" maxlength="300" required></textarea></div><div><label for="oa">${_('الإجابة (ليك بس)')}</label><input id="oa" maxlength="120" required></div><div><label for="oi">${_('صورة من موبايلك (اختياري)')}</label><input id="oi" type="file" accept="image/*"><div id="oprev"></div></div><div id="ofxw" hidden><label>${_('الصورة تظهر')}</label><div class="chips" id="ofx">${Object.entries(FX).map(([k,v])=>`<button type="button" data-a="ofx:${k}" aria-pressed="${k==='none'}">${v}</button>`).join('')}</div></div><div><label>${_('النقاط')}</label><div class="chips" id="od">${[1,2,3].map(d=>`<button type="button" data-a="od:${d}" aria-pressed="${d===2}">${d*100}</button>`).join('')}</div></div><div class="row"><button class="btn red">${_('استخدمه')}</button>${B('x',_('إلغاء'),'','type="button"')}</div></form>`)},
 od(d){[...$('od').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1==d))},
 x(){$('dlg').close()},
-menu(){const live=C&&!['lobby','end'].includes(C.ph);dlg(`<div class="col"><h2>أوضة ${num(esc(code))}</h2>${B('mute',mute?'شغّل الصوت':'اقفل الصوت')}${window.claude?'':B('copy','انسخ لينك الدعوة')}${live&&(isO()||isJ())?B('fin','خلّص اللعبة واعرض النتيجة'):''}${live&&isO()?B('lob','ارجع للإعدادات'):''}${isO()&&!isJ()&&C.cfg.mode!=='rondo'?B('take2','رجّعني الهوست'):''}${B('home',srv?'اقفل الأوضة واخرج':'اخرج من الأوضة','red')}${B('x','رجوع')}</div>`)},
+menu(){const live=C&&!['lobby','end'].includes(C.ph);dlg(`<div class="col"><h2>${_('أوضة')} ${num(esc(code))}</h2>${B('mute',mute?_('شغّل الصوت'):_('اقفل الصوت'))}${B('lang',EN_ON?'العربية':'English')}${window.claude?'':B('copy',_('انسخ لينك الدعوة'))}${live&&(isO()||isJ())?B('fin',_('خلّص اللعبة واعرض النتيجة')):''}${live&&isO()?B('lob',_('ارجع للإعدادات')):''}${isO()&&!isJ()&&C.cfg.mode!=='rondo'?B('take2',_('رجّعني الهوست')):''}${B('home',srv?_('اقفل الأوضة واخرج'):_('اخرج من الأوضة'),'red')}${B('x',_('رجوع'))}</div>`)},
+lang(){store.set('lang',EN_ON?'ar':'en');location.reload()},
 mute(){mute=!mute;store.set('mute',mute);$('dlg').close()},fin(){tell('end');$('dlg').close()},lob(){tell('again');$('dlg').close()},take2(){tell('take');$('dlg').close()},
 who(p){const o=C.pl[p];if(!o)return;const can=isJ()||isO();if(!can&&p!==me.id)return;
-  dlg(`<div class="col"><div class="who">${av(o.av)}<h2>${N(p)}</h2>${C.ph==='lobby'?'':`<p class="big num">${o.sc}</p>`}</div>${can&&C.ph!=='lobby'?`<div class="row">${[-100,-50,50,100].map(n=>B(`adj:${p}:${n}`,num((n>0?'+':'')+n),'','style="flex-basis:70px"')).join('')}</div>`:''}${isO()&&p!==C.judge&&!o.bot&&C.cfg.mode!=='rondo'?B('mkj:'+p,'خليه هو الهوست','blue'):''}${C.cfg.mode==='teams'&&p!==C.judge?B('tm:'+p,'انقله الفريق التاني'):''}${can&&p!==me.id&&p!==C.owner?B('kick:'+p,'خرّجه من الأوضة','red'):''}${B('x','رجوع')}</div>`)},
+  dlg(`<div class="col"><div class="who">${av(o.av)}<h2>${N(p)}</h2>${C.ph==='lobby'?'':`<p class="big num">${o.sc}</p>`}</div>${can&&C.ph!=='lobby'?`<div class="row">${[-100,-50,50,100].map(n=>B(`adj:${p}:${n}`,num((n>0?'+':'')+n),'','style="flex-basis:70px"')).join('')}</div>`:''}${isO()&&p!==C.judge&&!o.bot&&C.cfg.mode!=='rondo'?B('mkj:'+p,_('خليه هو الهوست'),'blue'):''}${C.cfg.mode==='teams'&&p!==C.judge?B('tm:'+p,_('انقله الفريق التاني')):''}${can&&p!==me.id&&p!==C.owner?B('kick:'+p,_('خرّجه من الأوضة'),'red'):''}${B('x',_('رجوع'))}</div>`)},
 adj(p,n){tell('adj',{to:p,by:+n});$('dlg').close()},mkj(p){tell('judge',{to:p});$('dlg').close()},tm(p){tell('team',{to:p});$('dlg').close()},kick(p){tell('kick',{to:p});$('dlg').close()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[k,...a]=b.dataset.a.split(':');ACT[k]?.(...a)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.f==='own'){tell('own',{t:$('oq').value.trim(),a:$('oa').value.trim(),d:[...$('od').children].findIndex(b=>b.getAttribute('aria-pressed')==='true')+1,img:ownImg||undefined,fx:$('ofx').querySelector('[aria-pressed=true]').dataset.a.slice(4)});$('dlg').close()}});
-document.addEventListener('change',async e=>{if(e.target.id!=='oi')return;ownImg='';$('oprev').textContent='';$('ofxw').hidden=true;const f=e.target.files[0];if(!f)return;try{ownImg=await shrink(f);const i=new Image();i.src=ownImg;$('oprev').append(i);$('ofxw').hidden=false}catch{toast('الصورة دي مفتحتش، جرّب صورة تانية')}});
+document.addEventListener('change',async e=>{if(e.target.id!=='oi')return;ownImg='';$('oprev').textContent='';$('ofxw').hidden=true;const f=e.target.files[0];if(!f)return;try{ownImg=await shrink(f);const i=new Image();i.src=ownImg;$('oprev').append(i);$('ofxw').hidden=false}catch{toast(_('الصورة دي مفتحتش، جرّب صورة تانية'))}});
 document.addEventListener('input',e=>{if(e.target.id==='txt')draft=e.target.value});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='txt'){e.preventDefault();C.ph==='write'?ACT.sub():ACT.say()}
@@ -1308,10 +2367,10 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&$('mid').querySelector('.buzz.go')){e.preventDefault();hit(e.timeStamp)}});
 function hit(ts){
   const b=$('mid').querySelector('[data-buzz]');if(!C||isJ()||C.out.includes(me.id))return;
-  if(C.ph==='read'){early=performance.now()+500;tone(120,0,.12,'square',.08);const t=b?.querySelector('p');if(t){t.textContent='بدري! استنى';clearTimeout(hit.t);hit.t=setTimeout(()=>{if(C?.ph==='read')t.textContent='استنى الهوست يفتحها'},500)}return}
+  if(C.ph==='read'){early=performance.now()+500;tone(120,0,.12,'square',.08);const t=b?.querySelector('p');if(t){t.textContent=_('بدري! استنى');clearTimeout(hit.t);hit.t=setTimeout(()=>{if(C?.ph==='read')t.textContent=_('استنى الهوست يفتحها')},500)}return}
   if(C.ph!=='open'||pressed||performance.now()<early)return;
   pressed=1;const now=performance.now(),at=ts>0&&ts<=now&&now-ts<1000?ts:now,ms=Math.max(1,at-openAt),m={i:rid(),p:me.id,k:'buzz',o:C.openId,ms};
-  if(b){b.classList.remove('go');b.classList.add('dn');b.querySelector('p').textContent='وصلت!'}
+  if(b){b.classList.remove('go');b.classList.add('dn');b.querySelector('p').textContent=_('وصلت!')}
   tone(150,0,.08,'square',.2);vib(60);
   if(srv)srv.recv(m);else{outbox.set(m.i,{m,n:0,t:now});for(const d of[0,90,250])setTimeout(()=>outbox.has(m.i)&&net?.send({...m}),d)}
 }
@@ -1324,14 +2383,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||!code)retu
 /* ---------- home ---------- */
 function home(){
   $('gang').innerHTML=[2,7,0,1,9].map(i=>av(i)).join('');
-  $('avs').innerHTML=COL.map((_,i)=>`<button data-a="av:${i}" aria-pressed="${i===me.av}" aria-label="زرار ${i+1}">${av(i)}</button>`).join('');
+  $('avs').innerHTML=COL.map((c,i)=>`<button data-a="av:${i}" aria-pressed="${i===me.av}" aria-label="${_('زرار')} ${i+1}">${av(i)}</button>`).join('');
   if(!$('name').value)$('name').value=me.n;
-  const l=store.get('last');$('resume').innerHTML=l&&Date.now()-l.t<72e5?`<button class="btn wide" data-a="back">ارجع لأوضة ${num(esc(l.code))}</button>`:'';
+  const l=store.get('last');$('resume').innerHTML=l&&Date.now()-l.t<72e5?`<button class="btn wide" data-a="back">${_('ارجع لأوضة')} ${num(esc(l.code))}</button>`:'';
 }
+if(EN_ON){document.title=_(document.title.trim());const w=document.createTreeWalker($('home'),4);for(let n;n=w.nextNode();){const t=n.data.trim();if(t in UI_EN)n.data=UI_EN[t]}$('home').querySelector('h1').textContent='Doos!';$('name').placeholder=_('اكتب اسمك')}
+$('lang').textContent=EN_ON?'العربية':'English';$('homemsg').textContent=BANK.length+' '+_('سؤال: معلومات عامة وكورة وصور. الهوست هو اللي بيحكم.');
 home();
 const h=digits(location.hash),live=tab.get();
 if(live?.code&&me.n&&(!h||h===live.code)){const o=store.get('srv');enter(live.code,live.host,live.host&&o?.S?.code===live.code?o:null)}
-else if(h.length===5){$('code').value=h;$('homemsg').textContent='اكتب اسمك ودوس ادخل، الكود جاهز.';if(me.n)$('code').focus({preventScroll:true})}
+else if(h.length===5){$('code').value=h;$('homemsg').textContent=_('اكتب اسمك ودوس ادخل، الكود جاهز.');if(me.n)$('code').focus({preventScroll:true})}
 }
 </script>
 </body>
