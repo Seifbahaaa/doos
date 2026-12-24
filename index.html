@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دوس! لعبة الزراير</title>
+<meta name="claude:search" content="Multiplayer buzzer trivia party game in Egyptian Arabic. One player hosts and judges, everyone else joins with a room code and uses their phone as a buzzer. General knowledge and football questions, with classic, rotating host, teams and everybody-answers modes. Bright yellow comic look with cartoon buzzer characters. Also known as a quiz buzzer or game show party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc629">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc629,#16226a);--ray:light-dark(#ffd659,#1d2c80);--ink:light-dark(#1c1333,#fff5da);--card:light-dark(#fffaf0,#26378f);--soft:light-dark(#ffeab0,#1b2976);--line:light-dark(#1c1333,#080d33);--mut:light-dark(#5d5273,#c5cdf5);--red:#e3262e;--blue:#1f4fd8;--green:#0c8145;--gold:light-dark(#1c1333,#ffc629)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Lalezar,"Readex Pro",Tahoma,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}[hidden]{display:none!important}svg{display:block}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.btn{min-height:52px;padding:8px 18px;border:3px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 5px 0 var(--line);font-weight:700;font-size:17px;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.btn:disabled{opacity:.5;cursor:default}
+.red{background:var(--red);color:#fff}.blue{background:var(--blue);color:#fff}.green{background:var(--green);color:#fff}.wide{width:100%}
+.lnk{background:none;border:0;min-height:44px;padding:6px 10px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+input,textarea{width:100%;min-height:52px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);font-size:17px}
+:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px}
+.col{display:flex;flex-direction:column;gap:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>.btn{flex:1 1 130px}
+.mut{color:var(--mut);font-size:15px}.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+.stage{position:relative;overflow:hidden;padding:18px 16px 0;text-align:center;background:repeating-conic-gradient(from 0deg at 50% 82%,var(--bg) 0 10deg,var(--ray) 10deg 20deg)}
+.stage h1{font-size:clamp(76px,22vw,120px);line-height:.9;color:var(--red);-webkit-text-stroke:3px var(--line);paint-order:stroke fill;text-shadow:0 6px 0 var(--line)}
+.stage>p{font-weight:700;font-size:18px;margin-top:6px}
+.gang{display:flex;justify-content:center;align-items:flex-end;max-width:520px;margin:2px auto -16px}
+.gang svg{flex:1 1 0;width:0}.gang svg:nth-child(3){flex-grow:2.1;z-index:2;margin:0 -10px}
+.desk{background:var(--card);border-top:4px solid var(--line);padding:20px 16px 32px;position:relative;z-index:3}
+.desk>div{max-width:520px;margin:auto}
+.avs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px}.avs button{flex:0 0 66px;height:70px;border:3px solid transparent;border-radius:16px;background:var(--soft);padding:4px}
+.avs button[aria-pressed=true]{border-color:var(--line);background:var(--bg)}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}#code{text-align:center;font-size:24px;letter-spacing:.2em;font-weight:700;direction:ltr}
+label{font-weight:700;display:block;margin-bottom:6px}
+</style>
+<main id="home">
+  <div class="stage"><h1>دوس!</h1><p>أول واحد يدوس هو اللي يجاوب</p><div class="gang" id="gang"></div></div>
+  <div class="desk"><div class="col">
+    <div id="resume"></div>
+    <div><label for="name">اسمك</label><input id="name" maxlength="14" autocomplete="off" placeholder="اكتب اسمك"></div>
+    <div><label>زرارك</label><div class="avs" id="avs"></div></div>
+    <button class="btn red wide" data-a="create">اعمل أوضة وابقى الهوست</button>
+    <div><label for="code">أو ادخل بكود صاحبك</label><div class="join"><input id="code" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="00000"><button class="btn blue" data-a="join">ادخل</button></div></div>
+    <p class="mut" id="homemsg">379 سؤال: معلومات عامة وكورة. الهوست هو اللي بيحكم.</p>
+  </div></div>
+</main>
+
+<style>
+#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:760px;margin:auto}
+#top{display:flex;align-items:center;gap:8px;padding:8px 14px}#top .big{font-size:24px}#top .sp{flex:1}
+.ico{width:44px;height:44px;border-radius:14px;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}.ico svg{width:22px;height:22px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--line)}.dot.on{background:#23c46b}
+#mid{overflow-y:auto;padding:8px 14px 16px;display:flex;flex-direction:column;gap:12px}
+#foot{border-top:3px solid var(--line);background:var(--card);padding:8px 10px;display:flex;gap:8px;overflow-x:auto}
+#foot:empty{display:none}
+.pl{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:var(--soft);border:0;border-radius:14px;padding:4px 10px 4px 12px;min-height:48px;text-align:start}
+.pl svg{width:38px;height:38px}.pl b{display:block;font-size:14px;line-height:1.2;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .num{font-weight:700;font-size:15px}
+.pl.me{background:var(--bg)}.off{opacity:.45}.t0{box-shadow:inset 0 -5px 0 var(--red)}.t1{box-shadow:inset 0 -5px 0 var(--blue)}
+.code{font-size:clamp(56px,17vw,84px);letter-spacing:.08em;direction:ltr}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.plist button{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px 6px 8px;text-align:center;font-weight:700;overflow:hidden}
+.plist svg{width:64px;height:64px;margin:auto}.plist small{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.set{display:grid;gap:14px}.set h3{font-size:18px;font-family:inherit;font-weight:700;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff}
+.qc{border:3px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card)}
+.qc header{display:flex;align-items:center;gap:8px;padding:8px 14px;color:#fff;font-weight:700;background:var(--blue)}.qc.f header{background:var(--green)}.qc.o header{background:#7a2a86}
+.qc header svg{width:26px;height:26px}.qc header span:last-child{margin-inline-start:auto}
+.qc h2{padding:18px 16px 20px;font-size:clamp(25px,6.6vw,38px);line-height:1.3}
+.ans{background:#d9f7e4;color:#08361d;padding:10px 16px;border-top:3px solid var(--line)}.ans b{font-size:20px}
+.bar{height:16px;border:3px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);width:100%;transform-origin:right}
+.tm{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.tm .big{font-size:30px;min-width:1.6em;text-align:center}
+.buzz{flex:1 0 auto;margin:0 -14px -16px;min-height:max(46vh,250px);-webkit-touch-callout:none;display:grid;place-items:center;border:0;background:none;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.buzz svg{height:min(37vh,330px);width:auto;max-width:100%;overflow:visible}
+.buzz .dome{transition:transform .06s;transform-origin:60px 96px}.buzz.dn .dome{transform:scaleY(.72)}
+.buzz.zz svg{filter:grayscale(1) brightness(.85)}.buzz.go svg{animation:pump .55s infinite alternate ease-in-out}@keyframes pump{to{transform:scale(1.05)}}
+.buzz p{font-family:Lalezar,sans-serif;font-size:34px;line-height:1.1}
+.who{text-align:center}.who svg{width:min(150px,38vw);margin:auto}.who h2{font-size:34px}.pop{animation:pop .3s}@keyframes pop{from{transform:scale(.7)}}
+.banner{border:3px solid var(--line);border-radius:18px;padding:12px 16px;text-align:center;font-weight:700;background:var(--soft)}.banner.g{background:var(--green);color:#fff}.banner.r{background:var(--red);color:#fff}
+.lst{display:grid;gap:8px}.lst>*{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 12px;min-height:56px;text-align:start;width:100%}
+.lst svg{width:42px;height:42px;flex:none}.lst .g{flex:1}.lst b{display:block;overflow-wrap:anywhere}.lst .num{font-weight:700;font-size:20px}
+.lst .y{background:#d9f7e4;color:#08361d}.plus{color:var(--green)}.minus{color:var(--red)}:root[data-theme=dark] .plus{color:#6df0a5}
+.tick{width:44px;height:44px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:center;font-size:24px;font-weight:700;background:#fff;color:#1c1333}.y .tick{background:var(--green);color:#fff}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;text-align:center;font-weight:700}.pod svg{width:100%;max-width:130px;margin:auto}
+.pod div>i{display:block;border:3px solid var(--line);border-radius:14px 14px 0 0;font:400 40px/1.3 Lalezar,sans-serif;color:#fff}
+.vs{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--line);border-radius:18px;overflow:hidden;color:#fff;font-weight:700;text-align:center}.vs div{padding:6px 10px;background:var(--red)}.vs div+div{background:var(--blue)}.vs .big{font-size:30px}
+dialog{border:4px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:18px;width:min(460px,calc(100vw - 28px));max-height:88vh;overflow:auto}dialog::backdrop{background:rgba(10,8,40,.62)}
+#toast{position:fixed;inset-inline:16px;bottom:86px;margin:auto;max-width:420px;background:#1c1333;color:#fff;border-radius:16px;padding:12px 16px;text-align:center;font-weight:600;z-index:9}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}.conf i{position:absolute;top:-20px;width:12px;height:18px;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<main id="game" hidden><header id="top"></header><section id="mid"></section><footer id="foot"></footer></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<div class="conf" id="conf" aria-hidden="true"></div>
+
+<script>const RAW={g:`1|إيه عاصمة اليابان؟|طوكيو
+1|إيه أكبر محيط في العالم؟|المحيط الهادي
+1|إيه أسرع حيوان بري في العالم؟|الفهد (الشيتا)
+1|كام يوم في السنة الكبيسة؟|366
+1|إيه أقرب كوكب للشمس؟|عطارد
+1|إيه الكوكب اللي بيتسمى الكوكب الأحمر؟|المريخ
+1|إيه أكبر كوكب في المجموعة الشمسية؟|المشتري
+1|كام قارة في العالم؟|7
+1|كام لون في قوس قزح؟|7
+1|إيه عاصمة فرنسا؟|باريس
+1|إيه عاصمة إيطاليا؟|روما
+1|تمثال الحرية موجود في أنهي مدينة؟|نيويورك
+1|برج بيزا المايل في أنهي دولة؟|إيطاليا
+1|سور الصين العظيم في أنهي دولة؟|الصين
+1|مين بنى الهرم الأكبر في الجيزة؟|الملك خوفو
+1|كام هرم كبير في هضبة الجيزة؟|3 (خوفو وخفرع ومنقرع)
+1|إيه أطول حيوان في العالم؟|الزرافة
+1|إيه أكبر حيوان في العالم؟|الحوت الأزرق
+1|العنكبوت له كام رجل؟|8
+1|النحل بيعمل العسل من إيه؟|رحيق الأزهار
+1|الجمل بيخزن إيه في سنامه؟|دهون (مش ميه)
+1|الميه بتغلي عند كام درجة مئوية؟|100
+1|الميه بتتجمد عند كام درجة مئوية؟|صفر
+1|إيه الرمز الكيميائي للميه؟|H2O
+1|الكومبيوتر بيستخدم نظام عددي من رقمين، إيه هما؟|صفر وواحد
+1|مين رسم الموناليزا؟|ليوناردو دافنشي
+1|مين مؤلف مسرحية روميو وجولييت؟|شكسبير
+1|كام لاعب في فريق كرة السلة جوه الملعب؟|5
+1|الألعاب الأوليمبية الصيفية بتتعمل كل كام سنة؟|4
+1|كام حلقة في شعار الأوليمبياد؟|5
+1|إيه عملة اليابان؟|الين
+1|إيه عملة بريطانيا؟|الجنيه الإسترليني
+1|مين كوكب الشرق؟|أم كلثوم
+1|مين العندليب الأسمر؟|عبد الحليم حافظ
+1|قناة السويس بتوصل البحر الأحمر بأنهي بحر؟|البحر المتوسط
+1|السد العالي في أنهي محافظة؟|أسوان
+1|إيه أول سورة في ترتيب المصحف؟|الفاتحة
+1|كام سورة في القرآن الكريم؟|114
+1|إيه الشهر اللي بييجي بعد رمضان؟|شوال
+1|كام حرف في اللغة العربية؟|28
+1|كام ثانية في الدقيقتين؟|120
+1|المثلث مجموع زواياه كام درجة؟|180
+1|إيه أكبر دولة في العالم من حيث المساحة؟|روسيا
+1|تاج محل في أنهي دولة؟|الهند
+1|إيه الطائر اللي بيدفن راسه في الرمل زي ما الناس بتقول؟|النعامة
+1|الباندا بتاكل إيه أساسًا؟|البامبو
+1|إيه اللون اللي بيطلع لو خلطت أزرق وأصفر؟|أخضر
+1|إيه اللون اللي بيطلع لو خلطت أحمر وأبيض؟|بمبي (وردي)
+2|إيه عاصمة أستراليا؟|كانبرا
+2|إيه عاصمة كندا؟|أوتاوا
+2|إيه عاصمة البرازيل؟|برازيليا
+2|إيه عاصمة تركيا؟|أنقرة
+2|إيه عاصمة المغرب؟|الرباط
+2|إيه أصغر دولة في العالم؟|الفاتيكان
+2|إيه أعلى جبل في العالم؟|إيفرست
+2|إيه أكبر صحرا حارة في العالم؟|الصحراء الكبرى
+2|نهر النيل بيصب في أنهي بحر؟|البحر المتوسط
+2|النيل الأبيض والنيل الأزرق بيتقابلوا في أنهي مدينة؟|الخرطوم
+2|النيل الأزرق بينبع من أنهي بحيرة؟|بحيرة تانا (إثيوبيا)
+2|مين اللي فك رموز حجر رشيد؟|شامبليون
+2|مين اللي اكتشف مقبرة توت عنخ آمون؟|هوارد كارتر
+2|اتكشفت مقبرة توت عنخ آمون سنة كام؟|1922
+2|حرب أكتوبر كانت سنة كام؟|1973
+2|قناة السويس اتفتحت للملاحة سنة كام؟|1869
+2|قناة السويس اتأممت سنة كام؟|1956
+2|مين اللي أمم قناة السويس؟|جمال عبد الناصر
+2|مين الأديب المصري اللي أخد نوبل في الأدب سنة 1988؟|نجيب محفوظ
+2|مين العالم المصري اللي أخد نوبل في الكيمياء سنة 1999؟|أحمد زويل
+2|مين كاتب رواية الأيام؟|طه حسين
+2|مين لقبه أمير الشعراء؟|أحمد شوقي
+2|مين لقبه شاعر النيل؟|حافظ إبراهيم
+2|مين القائد اللي انتصر في معركة حطين؟|صلاح الدين الأيوبي
+2|مين القائد اللي هزم المغول في عين جالوت؟|سيف الدين قطز
+2|مين مؤسس مدينة الإسكندرية؟|الإسكندر الأكبر
+2|مين اللي فتح الأندلس وجبل على اسمه؟|طارق بن زياد
+2|مين أول إنسان مشي على القمر؟|نيل أرمسترونج
+2|أول إنسان نزل على القمر سنة كام؟|1969
+2|مين أول إنسان طلع الفضاء؟|يوري جاجارين
+2|مين صاحب نظرية النسبية؟|أينشتاين
+2|مين مكتشف قانون الجاذبية؟|إسحاق نيوتن
+2|مين مكتشف البنسلين؟|ألكسندر فلمنج
+2|كام عضمة في جسم الإنسان البالغ؟|206
+2|إيه أكبر عضو في جسم الإنسان؟|الجلد
+2|إيه أطول عضمة في جسم الإنسان؟|عضمة الفخذ
+2|قلب الإنسان فيه كام حجرة؟|4
+2|الأخطبوط عنده كام قلب؟|3
+2|إيه أكتر غاز موجود في الهوا؟|النيتروجين
+2|إيه الرمز الكيميائي للدهب؟|Au
+2|إيه الرمز الكيميائي للحديد؟|Fe
+2|إيه المعدن السايل في درجة حرارة الغرفة؟|الزئبق
+2|إيه أصلب مادة طبيعية؟|الألماس
+2|كام مربع في رقعة الشطرنج؟|64
+2|كل لاعب شطرنج بيبدأ بكام قطعة؟|16
+2|كام لاعب في فريق كرة الطايرة جوه الملعب؟|6
+2|مين مؤسس شركة مايكروسوفت مع بول آلن؟|بيل جيتس
+2|مين اللي أسس فيسبوك؟|مارك زوكربيرج
+2|حرف W الأول في www اختصار لإيه؟|World (World Wide Web)
+2|أول آيفون نزل السوق سنة كام؟|2007
+2|تيتانيك غرقت سنة كام؟|1912
+2|الحرب العالمية التانية خلصت سنة كام؟|1945
+2|الحرب العالمية الأولى بدأت سنة كام؟|1914
+2|سور برلين وقع سنة كام؟|1989
+2|مدينة البتراء في أنهي دولة؟|الأردن
+2|ماتشو بيتشو في أنهي دولة؟|بيرو
+2|إيه المدينة اللي نصها في آسيا ونصها في أوروبا؟|إسطنبول
+2|مضيق جبل طارق بيفصل بين إسبانيا وأنهي دولة؟|المغرب
+2|مين رسم لوحة ليلة النجوم؟|فان جوخ
+2|شخصية شرلوك هولمز ألفها مين؟|آرثر كونان دويل
+2|مين مؤلفة سلسلة هاري بوتر؟|جيه كيه رولينج
+2|مين اللي غنى إنت عمري؟|أم كلثوم
+2|مين لحن أغنية إنت عمري؟|محمد عبد الوهاب
+2|أطول سورة في القرآن الكريم؟|البقرة
+2|إيه أقصر سورة في القرآن الكريم؟|الكوثر
+2|السلحفاة ولا الضفدع: مين فيهم من الزواحف؟|السلحفاة
+2|إيه الحيوان الثديي الوحيد اللي بيطير فعلًا؟|الخفاش
+2|ذكر إيه من الكائنات البحرية هو اللي بيحمل ويولد؟|حصان البحر
+2|إيه الفيتامين اللي الجسم بيكونه من الشمس؟|فيتامين د
+2|نقص فيتامين سي بيعمل مرض اسمه إيه؟|الإسقربوط
+2|إيه الكوكب المشهور بالحلقات؟|زحل
+2|إيه الدولة اللي أهدت تمثال الحرية لأمريكا؟|فرنسا
+3|إيه عاصمة نيوزيلندا؟|ويلينجتون
+3|إيه عاصمة كازاخستان؟|أستانا
+3|إيه عاصمة سويسرا؟|برن
+3|إيه عاصمة باكستان؟|إسلام آباد
+3|إيه عاصمة نيجيريا؟|أبوجا
+3|إيه عاصمة ميانمار؟|نايبيداو
+3|إيه أعمق نقطة في المحيطات؟|خندق ماريانا (تشالنجر ديب)
+3|إيه أعمق بحيرة في العالم؟|بحيرة بايكال
+3|إيه أعلى جبل في أفريقيا؟|كليمنجارو
+3|إيه أعلى جبل في مصر؟|جبل سانت كاترين
+3|إيه أكبر جزيرة في العالم؟|جرينلاند
+3|إيه أعلى شلال في العالم؟|شلال أنجل (فنزويلا)
+3|إيه الدولة اللي كانت اسمها سيلان؟|سريلانكا
+3|إيه الدولة اللي كانت اسمها بورما؟|ميانمار
+3|إيه الدولة الأفريقية اللي كان اسمها الحبشة؟|إثيوبيا
+3|معاهدة وستفاليا أنهت حرب مدتها كام سنة؟|30 سنة
+3|معركة واترلو كانت سنة كام؟|1815
+3|القسطنطينية اتفتحت سنة كام؟|1453
+3|مين السلطان اللي فتح القسطنطينية؟|محمد الفاتح
+3|سقوط غرناطة كان سنة كام؟|1492
+3|مين مؤسس الدولة الأموية؟|معاوية بن أبي سفيان
+3|القاهرة أسسها القائد مين؟|جوهر الصقلي
+3|القاهرة اتأسست سنة كام ميلادية؟|969
+3|مين الملك اللي وحد القطرين في مصر القديمة؟|مينا (نارمر)
+3|مين صاحب الهرم المدرج في سقارة؟|الملك زوسر
+3|مين مهندس هرم زوسر المدرج؟|إمحوتب
+3|مين الملكة صاحبة معبد الدير البحري؟|حتشبسوت
+3|مين الملك اللي دعا لعبادة آتون؟|إخناتون
+3|معركة قادش كانت بين رمسيس التاني ومين؟|الحيثيين
+3|مين صاحب كتاب القانون في الطب؟|ابن سينا
+3|مين صاحب كتاب المناظر؟|الحسن بن الهيثم
+3|كلمة algorithm جاية من اسم أنهي عالم؟|الخوارزمي
+3|مين اكتشف الدورة الدموية الصغرى؟|ابن النفيس
+3|مين مؤلف المقدمة ومؤسس علم الاجتماع؟|ابن خلدون
+3|مين أول ست أخدت جايزة نوبل؟|ماري كوري
+3|مين مؤلف رواية مية عام من العزلة؟|جابرييل جارسيا ماركيز
+3|مين مؤلف رواية البؤساء؟|فيكتور هوجو
+3|مين مؤلف الجريمة والعقاب؟|دوستويفسكي
+3|مين نحت تمثال نهضة مصر؟|محمود مختار
+3|مين رسم سقف كنيسة سيستينا؟|مايكل أنجلو
+3|مين صاحب لوحة جيرنيكا؟|بيكاسو
+3|مين الموسيقار اللي كمل يألف بعد ما فقد السمع؟|بيتهوفن
+3|إيه أصغر عضمة في جسم الإنسان؟|عضمة الركاب (في الودن)
+3|الإنسولين بيتفرز من أنهي عضو؟|البنكرياس
+3|إيه فصيلة الدم اللي بتدي كل الفصايل؟|O سالب
+3|سرعة الضوء تقريبًا كام كيلومتر في الثانية؟|300 ألف
+3|إيه العنصر رقم 1 في الجدول الدوري؟|الهيدروجين
+3|إيه الرمز الكيميائي للصوديوم؟|Na
+3|إيه الرمز الكيميائي للبوتاسيوم؟|K
+3|إيه أكتر غاز موجود في الشمس؟|الهيدروجين
+3|إيه أسخن كوكب في المجموعة الشمسية؟|الزهرة
+3|ضوء الشمس بياخد كام دقيقة تقريبًا عشان يوصل الأرض؟|8 دقايق
+3|إيه وحدة قياس المقاومة الكهربية؟|الأوم
+3|الجذر التربيعي لـ 144؟|12
+3|أول عدد أولي زوجي؟|2 (وهو الوحيد)
+3|الألعاب الأوليمبية الحديثة الأولى كانت في أنهي مدينة سنة 1896؟|أثينا
+3|إيه أطول نهر في أوروبا؟|نهر الفولجا
+3|كام دولة عربية في قارة أفريقيا في جامعة الدول العربية؟|10
+3|جامعة الدول العربية اتأسست سنة كام؟|1945
+3|إيه العملة الرسمية في سويسرا؟|الفرنك السويسري
+3|البن أصله من أنهي دولة؟|إثيوبيا
+3|إيه أول فيلم رسوم متحركة طويل لديزني؟|سنو وايت والأقزام السبعة
+3|مين مخرج فيلم المومياء (يوم أن تحصى السنين)؟|شادي عبد السلام
+3|مين مخرج فيلم الأرض؟|يوسف شاهين`,
+f:`1|كام لاعب في فريق الكورة جوه الملعب؟|11
+1|ماتش الكورة كام دقيقة من غير وقت بدل ضايع؟|90
+1|مين كسب كأس العالم 2022؟|الأرجنتين
+1|كأس العالم 2022 اتلعب في أنهي دولة؟|قطر
+1|مين كسب كأس العالم 2018؟|فرنسا
+1|مين كسب كأس العالم 2014؟|ألمانيا
+1|مين كسب كأس العالم 2010؟|إسبانيا
+1|كأس العالم 2010 اتلعب فين؟|جنوب أفريقيا
+1|محمد صلاح راح ليفربول من أنهي نادي؟|روما
+1|كريستيانو رونالدو من أنهي دولة؟|البرتغال
+1|ميسي قضى معظم مشواره في أنهي نادي أوروبي؟|برشلونة
+1|ملعب أولد ترافورد بتاع أنهي نادي؟|مانشستر يونايتد
+1|ملعب أنفيلد بتاع أنهي نادي؟|ليفربول
+1|سانتياجو برنابيو ملعب أنهي نادي؟|ريال مدريد
+1|كامب نو ملعب أنهي نادي؟|برشلونة
+1|الماتش بين ريال مدريد وبرشلونة اسمه إيه؟|الكلاسيكو
+1|مين النادي اللي لقبه القلعة الحمرا في مصر؟|الأهلي
+1|مين النادي اللي لقبه القلعة البيضا في مصر؟|الزمالك
+1|مين النادي المصري اللي لقبه الدراويش؟|الإسماعيلي
+1|مين اللاعب اللي لقبه البرغوث؟|ميسي
+1|مين اللاعب البرازيلي اللي لقبه الظاهرة؟|رونالدو نازاريو
+1|لو اللاعب أخد إنذارين في نفس الماتش يحصل إيه؟|يتطرد (كارت أحمر)
+1|لاعب يجيب 3 أهداف في ماتش، ده اسمه إيه؟|هاتريك
+1|نيمار من أنهي دولة؟|البرازيل
+1|لوكا مودريتش من أنهي دولة؟|كرواتيا
+1|كيليان مبابي بيلعب لأنهي منتخب؟|فرنسا
+1|إرلينج هالاند من أنهي دولة؟|النرويج
+1|روبرت ليفاندوفسكي من أنهي دولة؟|بولندا
+1|منتخب إيطاليا بيلعب بأنهي لون؟|أزرق
+1|لقب منتخب مصر إيه؟|الفراعنة
+1|لقب منتخب البرازيل إيه؟|السيليساو (راقصي السامبا)
+1|لقب منتخب المغرب إيه؟|أسود الأطلس
+1|لقب منتخب الجزاير إيه؟|محاربي الصحرا (الخضر)
+1|مين النادي الإنجليزي اللي لقبه المدفعجية؟|أرسنال
+1|مين النادي الإيطالي اللي لقبه السيدة العجوز؟|يوفنتوس
+1|ملعب سان سيرو بيلعب عليه أنهي ناديين؟|ميلان وإنتر
+1|أليانز أرينا ملعب أنهي نادي ألماني؟|بايرن ميونخ
+1|مين اللاعب اللي جاب هدف إيد الرب؟|مارادونا
+1|تقنية حكم الفيديو اختصارها إيه؟|VAR
+1|بيليه كان بيلعب لأنهي منتخب؟|البرازيل
+1|مين اللاعب الوحيد اللي مسموح له يمسك الكورة بإيده جوه منطقة جزاءه؟|حارس المرمى
+1|أبو تريكة كان لابس رقم كام في الأهلي؟|22
+2|أول كأس عالم كان سنة كام؟|1930
+2|أول كأس عالم اتلعب في أنهي دولة؟|أوروجواي
+2|مين كسب أول كأس عالم؟|أوروجواي
+2|مين كسب كأس العالم 2006؟|إيطاليا
+2|مين كسب كأس العالم 2002؟|البرازيل
+2|كأس العالم 2002 اتلعب في أنهي دولتين؟|كوريا الجنوبية واليابان
+2|مين كسب كأس العالم 1998؟|فرنسا
+2|مين كسب كأس العالم 1994؟|البرازيل
+2|مين ضيع ضربة الجزاء الأخيرة لإيطاليا في نهائي 1994؟|روبرتو باجيو
+2|مين كسب كأس العالم 1986؟|الأرجنتين
+2|كأس العالم 1986 اتلعب في أنهي دولة؟|المكسيك
+2|مين جاب هدف الفوز في نهائي كأس العالم 2010؟|إنييستا
+2|مين جاب هدف الفوز في نهائي كأس العالم 2014؟|ماريو جوتزه
+2|ألمانيا كسبت البرازيل كام في نص نهائي 2014؟|7-1
+2|مين جاب هاتريك في نهائي كأس العالم 2022؟|مبابي
+2|مين هداف كأس العالم 2022؟|مبابي (8 أهداف)
+2|مين هداف كأس العالم 2018؟|هاري كين
+2|مين هداف كأس العالم 2014؟|خاميس رودريجيز
+2|مين أخد الكورة الدهبية لأحسن لاعب في كأس العالم 2018؟|مودريتش
+2|زيدان نطح مين في نهائي 2006؟|ماتيراتزي
+2|مين اللي غنت واكا واكا لكأس العالم 2010؟|شاكيرا
+2|الكورة الرسمية لكأس العالم 2010 اسمها إيه؟|جابولاني
+2|إيه الأخطبوط اللي كان بيتوقع ماتشات كأس العالم 2010؟|بول
+2|أول منتخب أفريقي وعربي يوصل نص نهائي كأس العالم؟|المغرب (2022)
+2|مين مدرب المغرب في كأس العالم 2022؟|وليد الركراكي
+2|أنهي منتخب عربي كسب الأرجنتين في كأس العالم 2022؟|السعودية (2-1)
+2|مين جاب هدف مصر من ضربة جزاء قدام هولندا في كأس العالم 1990؟|مجدي عبد الغني
+2|مصر كسبت كأس الأمم الأفريقية كام مرة لحد 2010؟|7
+2|مين مدرب مصر في بطولات أفريقيا 2006 و2008 و2010؟|حسن شحاتة
+2|مين مدرب مصر في بطولة أفريقيا 1998؟|محمود الجوهري
+2|مين جاب هدف الفوز لمصر في نهائي أفريقيا 2008؟|أبو تريكة
+2|مين جاب هدف الفوز لمصر في نهائي أفريقيا 2010؟|جدو
+2|مصر كسبت مين في نهائي أفريقيا 2010؟|غانا
+2|مين كسب كأس الأمم الأفريقية 2019 اللي اتلعبت في مصر؟|الجزاير
+2|مصر خسرت نهائي أمم أفريقيا بالكاميرون (فبراير 2022) من مين؟|السنغال
+2|مين جاب هدف التأهل لكأس العالم 2018 لمصر قدام الكونغو؟|محمد صلاح
+2|محمد صلاح بدأ مشواره في الدوري المصري مع أنهي نادي؟|المقاولون العرب
+2|أول نادي أوروبي لعب له محمد صلاح؟|بازل السويسري
+2|محمد صلاح جاب كام هدف في الدوري الإنجليزي موسم 2017-2018؟|32
+2|النادي الأهلي اتأسس سنة كام؟|1907
+2|نادي الزمالك اتأسس سنة كام؟|1911
+2|مين جاب هدف القاضية ممكن في نهائي أفريقيا 2020؟|أفشة
+2|نهائي القرن بين الأهلي والزمالك خلص كام؟|2-1 للأهلي
+2|مين لاعب الأهلي اللي لقبه بيبو؟|محمود الخطيب
+2|مانويل جوزيه مدرب الأهلي من أنهي دولة؟|البرتغال
+2|شيكابالا اسمه الحقيقي إيه؟|محمود عبد الرازق
+2|مين اللاعب المصري اللي لقبه الثعلب الصغير؟|حازم إمام
+2|أنهي نادي مصري لقبه سيد البلد؟|الاتحاد السكندري
+2|مين كسب دوري الأبطال 2005 بعد ما كان خسران 3-0؟|ليفربول
+2|نهائي إسطنبول 2005 كان بين ليفربول ومين؟|ميلان
+2|مين كسب دوري أبطال أوروبا 2012؟|تشيلسي
+2|مين كسب دوري أبطال أوروبا 2023؟|مانشستر سيتي
+2|مين جاب هدف نهائي دوري الأبطال 2023؟|رودري
+2|مين كسب دوري أبطال أوروبا 2025؟|باريس سان جيرمان
+2|بايرن كسب برشلونة كام في دوري الأبطال 2020؟|8-2
+2|برشلونة رجع قدام باريس في 2017 بنتيجة كام؟|6-1
+2|مين جاب الهدف السادس لبرشلونة قدام باريس 2017؟|سيرجي روبيرتو
+2|مين جاب هدف التعادل القاتل لريال مدريد في نهائي 2014؟|سيرجيو راموس
+2|مين جاب دبل كيك في نهائي دوري الأبطال 2018 قدام ليفربول؟|جاريث بيل
+2|مين كسب الثلاثية مع إنتر سنة 2010 كمدرب؟|جوزيه مورينيو
+2|أنهي نادي كسب الدوري الإنجليزي 2016 في مفاجأة؟|ليستر سيتي
+2|مين مدرب ليستر لما كسب الدوري 2016؟|كلاوديو رانييري
+2|أنهي نادي كسب الدوري الإنجليزي من غير ولا هزيمة موسم 2003-2004؟|أرسنال
+2|مين جاب هدف 93:20 اللي كسب بيه مانشستر سيتي الدوري 2012؟|أجويرو
+2|مين هداف تاريخ الدوري الإنجليزي بـ 260 هدف؟|آلان شيرر
+2|نيمار راح باريس سان جيرمان بكام مليون يورو؟|222 مليون
+2|سواريز عض مين في كأس العالم 2014؟|كيليني
+2|مين كسب الكورة الدهبية 2018؟|مودريتش
+2|مين كسب الكورة الدهبية 2007؟|كاكا
+2|مين كسب الكورة الدهبية 2006؟|كانافارو
+2|مين كسب الكورة الدهبية 2005؟|رونالدينيو
+2|مين كسب الكورة الدهبية 2022؟|كريم بنزيما
+2|مين كسب الكورة الدهبية 2024؟|رودري
+2|مين كسب الكورة الدهبية 2025؟|عثمان ديمبيلي
+2|مين اللاعب الأفريقي اللي كسب الكورة الدهبية سنة 1995؟|جورج ويا
+2|مين كسب يورو 2004 في مفاجأة؟|اليونان
+2|مين كسب يورو 2016؟|البرتغال
+2|مين كسب يورو 2024؟|إسبانيا
+2|مين كسب يورو 2020؟|إيطاليا
+2|ضربة الجزاء على بعد كام متر من المرمى؟|11 متر
+2|أقل عدد لاعبين لفريق عشان الماتش يكمل؟|7
+2|مين الحارس المصري اللي لعب كأس العالم وعنده 45 سنة؟|عصام الحضري
+2|كريستيانو رونالدو بدأ في أنهي نادي برتغالي كبير؟|سبورتنج لشبونة
+2|مين لقبه القيصر في ألمانيا؟|بيكنباور
+2|مارادونا كان نجم أنهي نادي إيطالي؟|نابولي
+2|أنهي نادي ألماني عنده مدرج اسمه الحيطة الصفرا؟|بوروسيا دورتموند
+2|أنهي نادي نشيده You'll Never Walk Alone في إنجلترا؟|ليفربول
+2|السير أليكس فيرجسون اعتزل التدريب سنة كام؟|2013
+3|مين هداف كأس العالم 1958 بـ 13 هدف؟|جوست فونتين
+3|بيليه كسب أول كأس عالم وهو عنده كام سنة؟|17
+3|مين كسب كأس العالم 1950 في الماراكانا؟|أوروجواي
+3|مين جاب هاتريك في نهائي كأس العالم 1966؟|جيف هيرست
+3|مين هداف كأس العالم 1982؟|باولو روسي
+3|مين هداف كأس العالم 1998؟|دافور شوكر
+3|مين هداف كأس العالم 1994 مع روسيا وجاب 5 أهداف في ماتش واحد؟|أوليج سالينكو
+3|مين أخد الكورة الدهبية لأحسن لاعب في كأس العالم 2010؟|دييجو فورلان
+3|مين الحارس اللي أخد أحسن لاعب في كأس العالم 2002؟|أوليفر كان
+3|أول منتخب عربي وأفريقي يشارك في كأس العالم؟|مصر (1934)
+3|أول منتخب أفريقي يكسب ماتش في كأس العالم؟|تونس (1978 قدام المكسيك)
+3|أول منتخب عربي وأفريقي يعدي دور المجموعات في كأس العالم؟|المغرب (1986)
+3|أنهي منتخب عربي كسب ألمانيا الغربية في كأس العالم 1982؟|الجزاير
+3|مين اللاعب السعودي اللي جاب هدف مشهور في بلجيكا سنة 1994؟|سعيد العويران
+3|أول منتخب أفريقي يوصل ربع نهائي كأس العالم؟|الكاميرون (1990)
+3|السنغال كسبت مين في افتتاح كأس العالم 2002؟|فرنسا
+3|مين ضيع ضربة جزاء غانا قدام أوروجواي في كأس العالم 2010؟|أسامواه جيان
+3|مين كسب كأس آسيا 2007؟|العراق
+3|مين جاب هدف العراق في نهائي كأس آسيا 2007؟|يونس محمود
+3|الكروت الصفرا والحمرا اتستخدمت لأول مرة في أنهي كأس عالم؟|1970
+3|مين كسب كأس العالم 1978؟|الأرجنتين
+3|مين كسب كأس العالم 1974؟|ألمانيا الغربية
+3|منتخب مصر كسب أول كأس أمم أفريقيا سنة كام؟|1957
+3|مصر كسبت مين في نهائي أمم أفريقيا 2006؟|كوت ديفوار
+3|مصر كسبت مين في نهائي أمم أفريقيا 1998؟|جنوب أفريقيا
+3|مين كسب أمم أفريقيا 2012؟|زامبيا
+3|مصر خسرت نهائي أمم أفريقيا 2017 من مين؟|الكاميرون
+3|أول نادي مصري يكسب بطولة أفريقيا للأندية أبطال الدوري؟|الإسماعيلي (1969)
+3|الأهلي أخد المركز الكام في كأس العالم للأندية 2006؟|التالت
+3|مين اللاعب المصري اللي كسب جايزة أحسن لاعب في أفريقيا سنة 1983؟|محمود الخطيب
+3|أول اسم لنادي الزمالك كان إيه؟|قصر النيل
+3|مين كسب أول 5 نسخ من دوري أبطال أوروبا؟|ريال مدريد
+3|أنهي نادي إنجليزي كسب دوري الأبطال مرتين ورا بعض 1979 و1980؟|نوتنجهام فورست
+3|أول نادي بريطاني يكسب كأس أوروبا؟|سيلتك (1967)
+3|مين اللاعب اللي كسب دوري الأبطال مع 3 أندية مختلفة: أياكس وريال وميلان؟|سيدورف
+3|بورتو كسب مين في نهائي دوري الأبطال 2004؟|موناكو
+3|مين جاب هدفين مانشستر يونايتد في نهائي 1999؟|شيرينجهام وسولشاير
+3|زيدان جاب هدفه المشهور في نهائي 2002 قدام مين؟|باير ليفركوزن
+3|أنهي نادي روماني كسب كأس أوروبا 1986؟|ستيوا بوخارست
+3|مين الحارس الوحيد اللي كسب الكورة الدهبية؟|ليف ياشين
+3|مين أول واحد كسب الكورة الدهبية سنة 1956؟|ستانلي ماثيوز
+3|مين كسب الكورة الدهبية 2003؟|بافل نيدفيد
+3|مين كسب الكورة الدهبية 2004؟|شيفتشينكو
+3|مين كسب الكورة الدهبية 2001؟|مايكل أوين
+3|مين كسب الكورة الدهبية 1999؟|ريفالدو
+3|مين كسب يورو 1992 بعد ما دخل بدل يوغوسلافيا؟|الدنمارك
+3|مين كسب يورو 1988؟|هولندا
+3|مين جاب الهدف الدهبي لفرنسا في نهائي يورو 2000؟|تريزيجيه
+3|مين جاب هدف البرتغال في نهائي يورو 2016؟|إيدر
+3|بانينكا عمل ضربته المشهورة في أنهي يورو؟|1976
+3|بلاكبيرن كسب الدوري الإنجليزي موسم كام؟|1994-1995
+3|هالاند جاب كام هدف في الدوري الإنجليزي موسم 2022-2023؟|36
+3|ليفاندوفسكي جاب 5 أهداف في 9 دقايق قدام مين سنة 2015؟|فولفسبورج
+3|ميسي جاب كام هدف في سنة 2012 كلها؟|91
+3|عرض المرمى كام متر؟|7.32
+3|ارتفاع المرمى كام متر؟|2.44
+3|الحيطة في الضربة الحرة لازم تبعد كام متر؟|9.15
+3|مين الحارس البرازيلي اللي جاب أكتر من 100 هدف؟|روجيريو سيني
+3|بيليه اسمه الحقيقي إيه؟|إدسون (أرانتس دو ناسيمنتو)
+3|يوهان كرويف اشتهر بأنهي رقم مع أياكس وهولندا؟|14
+3|ميسي كان في أنهي نادي أرجنتيني وهو صغير؟|نيولز أولد بويز
+3|كريستيانو رونالدو اتولد في أنهي جزيرة؟|ماديرا
+3|مين جاب هدف الأرجنتين في نهائي كوبا أمريكا 2021؟|دي ماريا
+3|أنهي نادي إنجليزي لقبه التوفيز؟|إيفرتون
+3|أنهي نادي إنجليزي لقبه الماجبايز؟|نيوكاسل`};</script>
+<script>
+{
+const $=s=>document.getElementById(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rid=()=>Math.random().toString(36).slice(2,10), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k){try{return JSON.parse(localStorage.getItem('doos-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('doos-'+k,JSON.stringify(v))}catch{}}};
+const tab={get(){try{return JSON.parse(sessionStorage.getItem('doos-live'))}catch{return null}},set(v){try{sessionStorage.setItem('doos-live',JSON.stringify(v))}catch{}}};
+
+/* ---------- questions ---------- */
+const CAT={g:'معلومات عامة',f:'كورة',o:'سؤال الهوست'}, DIF={1:'سهل',2:'وسط',3:'صعب'};
+const BANK=['g','f'].flatMap(c=>RAW[c].trim().split('\n').map((l,i)=>{const[d,t,a]=l.split('|');return{id:c+i,c,d:+d,t,a}}));
+const norm=s=>String(s).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\w\u0621-\u064A ]/g,' ').split(/\s+/).map(w=>w.replace(/^ال(?=..)/,'')).filter(Boolean).join(' ');
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=r}return p[b.length]};
+const looksRight=(x,a)=>{const n=norm(x);if(!n)return false;const full=norm(a.replace(/\(.*?\)/g,'')),alts=[full,norm(a)];return alts.some(v=>v===n||(!/^\d/.test(v)&&((n.length>3&&(v.split(' ').includes(n)||v.includes(n)))||(v.length>3&&n.includes(v))||(v.length>4&&lev(n,v)<=1))))};
+
+/* ---------- characters ---------- */
+const COL=['#e3262e','#2f6bff','#16a25a','#ff7a1a','#ff5fa2','#12a5b0','#8a45d6','#b4c800','#a5632f','#f2efe6'];
+const TOP=[
+'<path d="M44 36l5-24h22l5 24a16 5 0 0 1-32 0z" fill="#a3121c" stroke="#1c1333" stroke-width="4"/><path d="M60 12c12-2 18 4 18 16" fill="none" stroke="#1c1333" stroke-width="4"/><circle cx="78" cy="31" r="4" fill="#1c1333"/>',
+'<path d="M34 40c0-18 10-26 26-26s26 8 26 26z" fill="#ffc629" stroke="#1c1333" stroke-width="4"/><path d="M82 34h24c2 6-2 9-8 9H34z" fill="#ffc629" stroke="#1c1333" stroke-width="4" stroke-linejoin="round"/>',
+'<path d="M60 34V12" stroke="#1c1333" stroke-width="5"/><circle cx="60" cy="11" r="8" fill="#ffc629" stroke="#1c1333" stroke-width="4"/>',
+'<path d="M38 38l-4-24 14 10 12-16 12 16 14-10-4 24z" fill="#ffc629" stroke="#1c1333" stroke-width="4" stroke-linejoin="round"/>',
+'<path d="M20 64C18 14 102 14 100 64" fill="none" stroke="#1c1333" stroke-width="7"/><rect x="11" y="56" width="16" height="26" rx="7" fill="#1f4fd8" stroke="#1c1333" stroke-width="4"/><rect x="93" y="56" width="16" height="26" rx="7" fill="#1f4fd8" stroke="#1c1333" stroke-width="4"/>',
+'<path d="M60 28L36 14v28zM60 28l24-14v28z" fill="#ffc629" stroke="#1c1333" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="28" r="6" fill="#fff" stroke="#1c1333" stroke-width="4"/>',
+'<path d="M40 38c-2-14 4-24 10-28 0 8 4 8 8 0 4 8 8 8 14-2 8 8 10 18 8 30z" fill="#1c1333"/>',
+'<path d="M60 8l40 16-40 16-40-16z" fill="#1c1333"/><path d="M94 25v18" stroke="#1c1333" stroke-width="4"/><circle cx="94" cy="46" r="5" fill="#ffc629" stroke="#1c1333" stroke-width="3"/>',
+'<path d="M60 34V20" stroke="#0c8145" stroke-width="5"/><g fill="#fff" stroke="#1c1333" stroke-width="3"><circle cx="60" cy="7" r="6"/><circle cx="70" cy="14" r="6"/><circle cx="66" cy="25" r="6"/><circle cx="54" cy="25" r="6"/><circle cx="50" cy="14" r="6"/></g><circle cx="60" cy="16" r="6" fill="#ffc629" stroke="#1c1333" stroke-width="3"/>',
+'<circle cx="60" cy="21" r="15" fill="#fff" stroke="#1c1333" stroke-width="4"/><path d="M60 14l7 5-3 8h-8l-3-8z" fill="#1c1333"/>'];
+const MOUTH=['M48 80q12 12 24 0','M50 82h20','M47 79q13 16 26 0z','M52 82q8 -6 16 0','M48 80q6 8 12 0q6 8 12 0'];
+const av=(i,st='')=>{i=(+i||0)%10;const eye=st==='z'?'<path d="M39 67q8 7 16 0M65 67q8 7 16 0" fill="none" stroke="#1c1333" stroke-width="4" stroke-linecap="round"/>':
+`<g fill="#fff" stroke="#1c1333" stroke-width="3"><circle cx="47" cy="64" r="${i%3===1?11:9}"/><circle cx="73" cy="64" r="${i%3===2?11:9}"/></g><circle cx="${i%2?49:46}" cy="65" r="4" fill="#1c1333"/><circle cx="${i%2?75:72}" cy="65" r="4" fill="#1c1333"/>`;
+return `<svg viewBox="0 0 120 116" aria-hidden="true"><path d="M8 92v8a52 14 0 0 0 104 0v-8z" fill="#1c1333"/><ellipse cx="60" cy="91" rx="52" ry="14" fill="#5b5474" stroke="#1c1333" stroke-width="3"/><g class="dome"><path d="M22 88c0-38 16-54 38-54s38 16 38 54a38 10 0 0 1-76 0z" fill="${COL[i]}" stroke="#1c1333" stroke-width="4"/><path d="M78 40c12 8 18 24 18 48a36 9 0 0 1-30 8.600c20-10 22-36 12-56.600z" fill="#000" opacity=".17"/><path d="M32 60c2-8 6-13 11-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>${eye}<path d="${MOUTH[i%5]}" fill="${i%5===2?'#fff':'none'}" stroke="#1c1333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${TOP[i]}</g></svg>`};
+const IC={g:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg>',f:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.500h-5L8 11zM12 8V3M16 11l4.500-1.500M14.500 15.500L17.500 19.500M9.500 15.500L6.500 19.500M8 11L3.500 9.500"/></svg>',o:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>',
+menu:'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'};
+
+/* ---------- sound ---------- */
+let AC,mute=store.get('mute')||false;
+const tone=(f,t=0,d=.15,type='square',v=.12,to)=>{if(!AC||mute)return;try{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.02)}catch{}};
+const SND={open(){tone(660,0,.1);tone(990,.1,.16)},ok(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2,'triangle',.22))},no(){tone(180,0,.45,'sawtooth',.16,90)},time(){tone(440,0,.18);tone(330,.2,.35)},tick(){tone(1200,0,.04,'square',.05)},end(){[523,523,523,698,880,1047].forEach((f,i)=>tone(f,i*.14,.25,'triangle',.24))},
+buzz(i){[()=>tone(220,0,.4,'sawtooth',.2),()=>{tone(300,0,.12);tone(300,.16,.2)},()=>tone(200,0,.35,'square',.16,900),()=>{tone(880,0,.1);tone(660,.1,.1);tone(880,.2,.2)},()=>tone(140,0,.45,'square',.2),()=>tone(1200,0,.4,'triangle',.25,300),()=>{tone(400,0,.1,'sawtooth');tone(500,.1,.1,'sawtooth');tone(600,.2,.2,'sawtooth')},()=>tone(700,0,.35,'sine',.3,1400),()=>{for(let k=0;k<4;k++)tone(k%2?500:750,k*.08,.08)},()=>tone(260,0,.4,'sawtooth',.2,520)][(+i||0)%10]()}};
+addEventListener('pointerdown',()=>{AC??=window.AudioContext?new AudioContext():null;AC?.state!=='running'&&AC?.resume?.()},true);
+const vib=p=>{try{navigator.vibrate?.(p)}catch{}};
+
+/* ---------- network: messages go through a relay; the room maker's phone runs the game ---------- */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const loadJs=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});
+/* anyone can reach a public relay, so nothing that arrives may carry markup */
+const clean=v=>typeof v==='string'?v.replace(/[<>"`\\]/g,''):Array.isArray(v)?v.map(clean):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[clean(k),clean(x)])):v;
+async function openNet(code,isSrv,onMsg,onStat){
+  const seen=new Set(), got=m=>{m=clean(m);if(!m||typeof m!=='object'||seen.has(m.x))return;seen.add(m.x);if(seen.size>4000)seen.clear();onMsg(m)};
+  const hear=isSrv?'c':'s', say=isSrv?'s':'c';
+  if(window.claude?.use){
+    const room=await claude.use('room');if(!room)throw 0;
+    const r=await room.join('doos-'+code),part={};
+    r.on(hear,e=>{const d=e.data;if(!d||e.sameTab)return;const p=part[d.x]??=[];p[d.n]=d.s;if(p.filter(s=>s!=null).length===d.of){delete part[d.x];try{got(JSON.parse(p.join('')))}catch{}}});
+    r.onConnection(onStat);
+    return{send(o){const x=o.x=rid(),s=JSON.stringify(o),of=Math.ceil(s.length/1100);for(let n=0;n<of;n++)r.emit(say,{x,n,of,s:s.slice(n*1100,n*1100+1100)}).catch(()=>{})},close(){r.leave().catch(()=>{})}};
+  }
+  if(!window.mqtt)await loadJs('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js').catch(()=>loadJs('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'));
+  const base='doos-game/v1/'+code+'/',cs=BROKERS.map(u=>{
+    const c=mqtt.connect(u,{clientId:'doos_'+rid()+rid(),keepalive:20,reconnectPeriod:1500,connectTimeout:8000,clean:true});
+    c.on('connect',()=>{c.subscribe(base+hear);stat()});c.on('close',stat);c.on('error',()=>{});
+    c.on('message',(t,b)=>{try{got(JSON.parse(b.toString()))}catch{}});return c});
+  function stat(){onStat(cs.some(c=>c.connected))}
+  return{send(o){o.x=rid();const s=JSON.stringify(o);cs.forEach(c=>c.connected&&c.publish(base+say,s))},close(){cs.forEach(c=>c.end(true))}};
+}
+
+/* ---------- game engine (runs on the room maker's phone) ---------- */
+const CFG={mode:'classic',cats:['g','f'],dif:[1,2,3],n:10,qt:20,at:10,pen:1,steal:1,auto:1,show:1,rot:1};
+class Engine{
+  constructor(code,owner,old){
+    this.used=new Set(store.get('used')||[]);this.done=new Set();this.net=null;this.bots={};
+    this.S=old?.S||{code,owner,judge:owner,ph:'lobby',cfg:{...CFG,...store.get('cfg')},pl:{},qn:0,tot:0,openId:0,out:[],v:0};
+    this.S.e=Date.now();this.q=old?.q||null;this.subs=old?.subs||{};this.marks=old?.marks||{};this.qd=old?.qd||{};this.ord=old?.ord||[];
+    this.rem=0;this.dl=0;this.bz=[];this.snap=null;
+    if(['open','buzz'].includes(this.S.ph)){this.S.ph=this.S.ph==='open'?'time':'buzz'}
+    if(this.S.ph==='write')this.S.ph='mark';
+    this.iv=setInterval(()=>this.tick(),200);this.hb=setInterval(()=>this.push(),2500);
+  }
+  close(){clearInterval(this.iv);clearInterval(this.hb)}
+  now(){return Date.now()}
+  players(){return Object.keys(this.S.pl).filter(p=>p!==this.S.judge)}
+  live(){return this.players().filter(p=>this.S.pl[p].on)}
+  tick(){const n=this.now(),S=this.S;let ch=0;
+    for(const p in S.pl){const o=S.pl[p],on=o.bot||p===S.owner||n-(this.seen?.[p]||0)<11000?1:0;if(o.on!==on){o.on=on;ch=1}}
+    if(this.dl&&n>=this.dl){this.dl=0;ch=1;if(S.ph==='open'){if(!this.bz.length)S.ph='time'}else if(S.ph==='write')this.toMark()}
+    if(ch)this.push()}
+  push(){const S=this.S;S.v++;S.run=this.dl?1:0;S.left=this.dl?Math.max(0,this.dl-this.now()):0;
+    const vis=['reveal','mark'].includes(S.ph)||(S.cfg.show&&S.ph!=='pick'),q=this.q;
+    const s={...S,q:q&&S.ph!=='lobby'&&S.ph!=='end'?{c:q.c,d:q.d,t:vis?q.t:'',a:S.ph==='reveal'?q.a:''}:null,sent:Object.keys(this.subs)};
+    const sec={q,subs:this.subs,marks:this.marks,undo:!!this.snap};
+    this.net?.send({k:'st',s});if(S.judge!==S.owner)this.net?.send({k:'sec',to:S.judge,v:sec});
+    this.local?.(JSON.parse(JSON.stringify(s)),S.judge===S.owner?JSON.parse(JSON.stringify(sec)):null);
+    store.set('srv',{t:this.now(),S,q,subs:this.subs,marks:this.marks,qd:this.qd,ord:this.ord})}
+  recv(m){const p=m.p;if(!/^[a-z0-9]{3,40}$/.test(p))return;(this.seen??={})[p]=this.now();
+    if(m.k==='hi'){this.hi(p,m);return}
+    if(m.i){this.net?.send({k:'ack',i:m.i,to:p});if(this.done.has(m.i))return;this.done.add(m.i)}
+    if(!this.S.pl[p])return;const f='do_'+m.k;if(typeof this[f]==='function'&&this[f](p,m)!==false)this.push()}
+  hi(p,m){if(m.t)this.net?.send({k:'pong',to:p,t:m.t});if(+m.r>0)(this.rtt??={})[p]=clamp(+m.r,0,3000);const S=this.S,o=S.pl[p],n=String(m.n||'لاعب').slice(0,14),a=(+m.av||0)%10;
+    if(this.ban?.has(p)){this.net?.send({k:'kick',to:p});return}
+    if(!o){if(Object.keys(S.pl).length>=24)return;S.pl[p]={n,av:a,sc:0,tm:this.smallTeam(),on:1};this.push()}
+    else if(o.n!==n||o.av!==a||!o.on){Object.assign(o,{n,av:a,on:1});this.push()}else if(m.ask)this.push()}
+  smallTeam(){const c=[0,0];this.players().forEach(p=>c[this.S.pl[p].tm]++);return c[0]<=c[1]?0:1}
+  J(p){return p===this.S.judge}O(p){return p===this.S.owner}
+  clock(ms){this.dl=ms>0?this.now()+ms:0}
+  pts(){return this.q.d*100}
+  /* room maker */
+  do_cfg(p,m){if(!this.O(p)||this.S.ph!=='lobby'||!(m.key in CFG))return false;this.S.cfg[m.key]=m.val;store.set('cfg',this.S.cfg)}
+  do_judge(p,m){if(!this.O(p)||!this.S.pl[m.to]||this.S.pl[m.to].bot)return false;this.S.judge=m.to}
+  do_take(p){if(!this.O(p))return false;this.S.judge=p}
+  do_kick(p,m){if(!this.O(p)&&!this.J(p)||m.to===this.S.owner||m.to===p)return false;(this.ban??=new Set()).add(m.to);delete this.S.pl[m.to];delete this.subs[m.to];this.net?.send({k:'kick',to:m.to});
+    if(this.S.judge===m.to)this.S.judge=this.S.owner;if(this.S.buzz?.p===m.to&&this.S.ph==='buzz')this.reopen()}
+  do_bot(p){if(!this.O(p)||this.S.ph!=='lobby')return false;const names=['حمادة','بسبوسة','كابتن ماجد','أبو العريف','زيزو','لوزة'],k=Object.values(this.S.pl).filter(x=>x.bot).length;if(k>=5)return false;this.S.pl['bot'+rid()]={n:names[k]+' (آلي)',av:(3+k*2)%10,sc:0,tm:this.smallTeam(),on:1,bot:1}}
+  do_mix(p){if(!this.O(p))return false;this.players().sort(()=>Math.random()-.5).forEach((x,i)=>this.S.pl[x].tm=i%2)}
+  do_start(p){const S=this.S;if(!this.O(p)||S.ph!=='lobby')return false;if(this.live().length<1)return false;
+    for(const x in S.pl)S.pl[x].sc=0;S.qn=0;S.tot=S.cfg.n;this.snap=null;
+    if(S.cfg.mode==='rondo'){this.ord=Object.keys(S.pl).filter(x=>!S.pl[x].bot&&S.pl[x].on).sort(()=>Math.random()-.5);const u=this.ord.length*S.cfg.rot;S.tot=Math.max(1,Math.round(S.cfg.n/u))*u}
+    this.next()}
+  do_again(p){if(!this.O(p))return false;if(this.S.cfg.mode==='rondo')this.S.judge=this.S.owner;this.dl=0;this.q=null;this.S.ph='lobby'}
+  do_end(p){if(!this.O(p)&&!this.J(p))return false;this.dl=0;this.q=null;this.S.ph='end'}
+  do_team(p,m){const t=this.S.pl[m.to||p];if(!t||(m.to&&m.to!==p&&!this.O(p)&&!this.J(p)))return false;t.tm=t.tm?0:1}
+  /* host */
+  do_adj(p,m){if(!this.J(p)&&!this.O(p)||!this.S.pl[m.to])return false;this.S.pl[m.to].sc+=clamp(+m.by||0,-1000,1000)}
+  do_swap(p,m){if(!this.J(p)||this.S.ph!=='pick')return false;this.q=this.draw(m.c,m.d)}
+  do_own(p,m){if(!this.J(p)||this.S.ph!=='pick'||!m.t)return false;this.q={id:'',c:'o',d:clamp(+m.d||2,1,3),t:String(m.t).slice(0,300),a:String(m.a||'').slice(0,120)}}
+  do_show(p){if(!this.J(p)||this.S.ph!=='pick')return false;const c=this.S.cfg;if(c.mode==='points'){this.S.ph='write';this.subs={};this.marks={};this.clock(c.qt*1000);this.botWrite()}else if(c.auto)this.openB(c.qt*1000);else this.S.ph='read'}
+  do_unlock(p){if(!this.J(p)||this.S.ph!=='read')return false;this.openB(this.S.cfg.qt*1000)}
+  do_more(p){if(!this.J(p)||this.S.ph!=='time')return false;this.openB(10000)}
+  do_free(p){if(!this.J(p)||this.S.ph!=='buzz')return false;this.reopen()}
+  do_ok(p){if(!this.J(p)||this.S.ph!=='buzz')return false;this.save();const b=this.S.buzz.p;this.give(b,this.pts());this.reveal([b])}
+  do_no(p){const S=this.S;if(!this.J(p)||S.ph!=='buzz')return false;this.save();const b=S.buzz.p;if(S.cfg.pen)this.give(b,-this.pts()/2);S.bad={p:b,o:S.openId};
+    S.out.push(...(S.cfg.mode==='teams'?this.players().filter(x=>S.pl[x].tm===S.pl[b].tm):[b]));
+    if(S.cfg.steal&&this.live().some(x=>!S.out.includes(x)))this.reopen();else this.reveal([])}
+  do_reveal(p){if(!this.J(p)||!['open','time','read','buzz','pick'].includes(this.S.ph))return false;this.save();this.reveal([])}
+  do_undo(p){if(!this.J(p)||!this.snap)return false;const s=this.snap,S=this.S;for(const x in s.sc)if(S.pl[x])S.pl[x].sc=s.sc[x];Object.assign(S,s.S);this.q=s.q;this.qd=s.qd;this.dl=0;this.snap=null;this.bz=[];if(S.ph==='open')S.ph='time'}
+  do_stop(p){if(!this.J(p)||this.S.ph!=='write')return false;this.toMark()}
+  do_mark(p,m){if(!this.J(p)||this.S.ph!=='mark')return false;this.marks[m.to]=m.v?1:0}
+  do_done(p){if(!this.J(p)||this.S.ph!=='mark')return false;this.save();const ok=Object.keys(this.marks).filter(x=>this.marks[x]&&this.S.pl[x]);ok.forEach(x=>this.give(x,this.pts()));this.reveal(ok)}
+  do_next(p){if(!this.J(p)||this.S.ph!=='reveal')return false;this.next()}
+  /* players */
+  do_buzz(p,m){const S=this.S;if(S.ph!=='open'||m.o!==S.openId||p===S.judge||S.out.includes(p)||this.bz.some(b=>b[0]===p))return false;
+    this.bz.push([p,clamp(Math.round(+m.ms)||9999,1,6e5)]);const rest=this.live().filter(x=>!S.out.includes(x)&&!S.pl[x].bot&&!this.bz.some(b=>b[0]===x)),o=S.openId;
+    if(!rest.length){this.settle();return false}
+    if(this.bz.length===1){const lag=x=>x===S.owner?0:this.rtt?.[x]??300,w=clamp(Math.max(...rest.map(lag))-lag(p)+160,160,1000);setTimeout(()=>{if(S.openId===o&&S.ph==='open')this.settle()},w)}return false}
+  do_say(p,m){if(this.S.ph!=='buzz'||this.S.buzz.p!==p)return false;this.S.say=String(m.t||'').slice(0,80)}
+  do_sub(p,m){if(this.S.ph!=='write'||p===this.S.judge)return false;this.subs[p]=String(m.t||'').slice(0,80);if(this.live().every(x=>x in this.subs))this.toMark()}
+  /* flow */
+  settle(){const S=this.S;this.bz.sort((a,b)=>a[1]-b[1]);this.rem=this.dl?Math.max(4000,this.dl-this.now()):0;S.buzz={p:this.bz[0][0],ms:this.bz[0][1],ord:this.bz.slice(1,4)};S.say='';S.ph='buzz';this.clock(S.cfg.at*1000);
+    const b=S.pl[S.buzz.p];if(b?.bot)setTimeout(()=>{if(S.ph==='buzz'&&S.pl[S.buzz.p]===b){S.say=this.botSay();this.push()}},900);this.push()}
+  openB(ms){const S=this.S;S.openId++;S.ph='open';S.buzz=null;this.bz=[];this.clock(ms);const o=S.openId;
+    this.players().filter(x=>S.pl[x].bot).forEach(x=>{const w=1800+Math.random()*7000;setTimeout(()=>{if(S.openId===o)this.do_buzz(x,{o,ms:w})},w)})}
+  reopen(){this.openB(this.rem)}
+  botSay(){return Math.random()<.55?this.q.a:pick(['مش فاكر','عديها','على طرف لساني'])}
+  botWrite(){const o=this.S.qn;this.players().filter(x=>this.S.pl[x].bot).forEach(x=>setTimeout(()=>{if(this.S.qn===o){this.do_sub(x,{t:this.botSay()});this.push()}},1500+Math.random()*5000))}
+  toMark(){this.dl=0;this.S.ph='mark';for(const x in this.subs)this.marks[x]=looksRight(this.subs[x],this.q.a)?1:0}
+  give(p,n){this.S.pl[p].sc+=n;this.qd[p]=(this.qd[p]||0)+n}
+  save(){const S=this.S,sc={};for(const x in S.pl)sc[x]=S.pl[x].sc;this.snap=JSON.parse(JSON.stringify({sc,q:this.q,qd:this.qd,S:{ph:S.ph,out:S.out,buzz:S.buzz,say:S.say,res:null,bad:null}}))}
+  reveal(ok){this.dl=0;this.S.ph='reveal';this.S.res={ok,d:this.qd}}
+  next(){const S=this.S;this.dl=0;this.snap=null;this.subs={};this.marks={};this.qd={};Object.assign(S,{out:[],buzz:null,say:'',res:null,bad:null});
+    if(S.qn>=S.tot){S.ph='end';this.q=null;return}
+    S.qn++;if(S.cfg.mode==='rondo'){const L=this.ord.length,b=Math.floor((S.qn-1)/S.cfg.rot);for(let k=0;k<L;k++){const x=this.ord[(b+k)%L];if(S.pl[x]?.on){S.judge=x;break}}}
+    this.q=this.draw();S.ph='pick'}
+  draw(c,d){const f=this.S.cfg;c=CAT[c]&&c!=='o'?c:pick(f.cats);let pool=BANK.filter(q=>q.c===c&&(d?q.d===+d:f.dif.includes(q.d))),fresh=pool.filter(q=>!this.used.has(q.id));
+    if(!fresh.length){pool.forEach(q=>this.used.delete(q.id));fresh=pool.filter(q=>q.id!==this.q?.id)}
+    const q=pick(fresh);this.used.add(q.id);store.set('used',[...this.used]);return{...q}}
+}
+
+/* ---------- this phone ---------- */
+const me=store.get('me')||{id:'p'+rid()+rid(),n:'',av:Math.random()*10|0};
+let net=null,srv=null,C=null,SEC=null,code='',on=false,lastSt=0,dead=0,openAt=0,openIdSeen=0,pressed=0,outbox=new Map(),cache={},timers=[],rtt=0,early=0,draft='',sentTxt=null,wl=null,joining=false;
+const put=(id,h)=>{if(cache[id]!==h){cache[id]=h;$(id).innerHTML=h;return true}};
+const toast=(t,ms=2600)=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,ms)};
+const tell=(k,o={})=>{const m={i:rid(),p:me.id,k,...o};if(srv){srv.recv(m);return}outbox.set(m.i,{m,n:0,t:performance.now()});net?.send({...m})};
+const hello=ask=>net&&!srv&&net.send({k:'hi',p:me.id,n:me.n,av:me.av,ask,t:performance.now(),r:rtt});
+const isJ=()=>C?.judge===me.id,isO=()=>C?.owner===me.id;
+
+async function enter(c,host,old){
+  leaveNet();code=c;C=null;SEC=null;on=false;dead=0;joining=!host;lastSt=performance.now();
+  $('home').hidden=true;$('game').hidden=false;cache={};tab.set({code:c,host});store.set('last',{code:c,host,t:Date.now()});
+  if(host){srv=new Engine(c,me.id,old);srv.local=(s,sec)=>{if(sec)SEC=sec;gotState(s)};srv.hi(me.id,me);srv.push()}else render();
+  try{navigator.wakeLock?.request('screen').then(l=>wl=l).catch(()=>{})}catch{}
+  try{const n=await openNet(c,host,host?m=>srv?.recv(m):fromSrv,s=>{on=s;if(s)hello(1);render()});if(code!==c){n.close();return}net=n;if(srv)srv.net=n;hello(1)}
+  catch{toast(host?'مفيش اتصال أونلاين هنا. تقدر تجرب بلاعبين آليين بس.':'مقدرناش نوصل للأوضة. جرّب نت تاني.',5000);if(!host){goHome()}}
+  timers=[setInterval(()=>hello(!C),2500),setInterval(retry,400),setInterval(()=>{if(!srv){const d=performance.now()-lastSt>9000?1:0;if(d!==dead){dead=d;render()}}},1000)];
+}
+function retry(){const n=performance.now();for(const[i,o]of outbox)if(n-o.t>800){if(++o.n>9)outbox.delete(i);else{o.t=n;net?.send({...o.m})}}}
+function leaveNet(){timers.forEach(clearInterval);timers=[];net?.close();net=null;srv?.close();srv=null;outbox.clear();code='';try{wl?.release()}catch{}}
+function goHome(){leaveNet();C=null;tab.set(null);try{history.replaceState(null,'',location.pathname+location.search)}catch{}$('game').hidden=true;$('home').hidden=false;if($('dlg').open)$('dlg').close();home()}
+function fromSrv(m){
+  if(m.k==='ack'){if(m.to===me.id)outbox.delete(m.i);return}
+  if(m.k==='pong'){if(m.to===me.id){const d=performance.now()-m.t;rtt=rtt?rtt*.6+d*.4:d}return}
+  if(m.k==='kick'){if(m.to===me.id){goHome();toast('الهوست خرّجك من الأوضة')}return}
+  if(m.k==='sec'){if(m.to===me.id){SEC=m.v;render()}return}
+  if(m.k==='st'&&m.s)gotState(m.s)}
+function gotState(s){
+  if(C&&(s.e<C.e||(s.e===C.e&&s.v<=C.v)))return;const p=C;C=s;lastSt=performance.now();dead=0;joining=false;C.dl=s.run?performance.now()+s.left:0;
+  if(!C.pl[me.id]&&!srv)hello(1);
+  if(p?.qn!==C.qn||p?.ph==='lobby'){draft='';sentTxt=null}
+  if(!isJ()&&!srv)SEC=null;
+  if(C.ph==='buzz'&&p?.ph!=='buzz')draft='';
+  render();effects(p)}
+function effects(p){
+  if(C.ph==='open'&&C.openId!==openIdSeen){openIdSeen=C.openId;pressed=0;if($('mid').querySelector('.dn'))render();requestAnimationFrame(()=>openAt=performance.now());openAt=performance.now();if(!isJ()&&!C.out.includes(me.id))vib(40);if(!(C.bad&&p?.ph==='buzz'))SND.open()}
+  if(!p)return;
+  if(C.bad&&C.bad.o!==p.bad?.o){SND.no();if(C.bad.p===me.id)vib([80,60,80])}
+  if(p.ph===C.ph)return;
+  if(C.ph==='buzz'){SND.buzz(C.pl[C.buzz.p]?.av);if(C.buzz.p===me.id)vib(200)}
+  if(C.ph==='time')SND.time();
+  if(C.ph==='reveal'&&C.res.ok.length){SND.ok();if(C.res.ok.includes(me.id))confetti(40)}
+  if(C.ph==='write')SND.open();
+  if(C.ph==='end'){SND.end();confetti(90)}
+}
+function confetti(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$('conf').innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.random()*100}%;background:${COL[i%9]};animation-delay:${Math.random()*.8}s"></i>`).join('');setTimeout(()=>$('conf').innerHTML='',3600)}
+
+/* ---------- views ---------- */
+const N=p=>esc(C.pl[p]?.n||'لاعب'),A=p=>C.pl[p]?.av||0,B=(a,t,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
+const num=n=>`<span class="num">${n}</span>`,sg=n=>`<span class="num ${n<0?'minus':'plus'}">${n>0?'+':''}${n}</span>`;
+const timer=()=>C.dl?`<div class="tm"><div class="bar"><i data-bar></i></div><span class="big num" data-sec></span></div>`:'';
+const qcard=(q,ans)=>`<article class="qc ${q.c}"><header>${IC[q.c]}<span>${CAT[q.c]}</span><span>${DIF[q.d]} · ${num(q.d*100)}</span></header><h2>${q.t?esc(q.t):'اسمع السؤال من الهوست'}</h2>${ans?`<div class="ans">الإجابة: <b>${esc(ans)}</b></div>`:''}</article>`;
+const rank=()=>Object.keys(C.pl).filter(p=>C.cfg.mode==='rondo'||p!==C.judge).sort((a,b)=>C.pl[b].sc-C.pl[a].sc);
+const teams=()=>{const t=[0,0];rank().forEach(p=>t[C.pl[p].tm]+=C.pl[p].sc);return t};
+const vs=()=>{const t=teams();return`<div class="vs"><div>الأحمر<div class="big num">${t[0]}</div></div><div>الأزرق<div class="big num">${t[1]}</div></div></div>`};
+const MODE={classic:['هوست ثابت','واحد بيسأل ويحكم طول اللعبة'],rondo:['الهوست بيلف','كل واحد ييجي عليه الدور يحكم'],teams:['فرق','أحمر ضد أزرق، والغلطة تقفل الفريق'],points:['الكل يجاوب','كله يكتب إجابته والهوست يصحح']};
+
+function render(){
+  if($('game').hidden)return;
+  put('top',`<span class="dot ${on&&!dead?'on':''}" title="${on?'متصل':'بيحاول يتصل'}"></span><span class="big num">${esc(code)}</span>${C&&C.qn&&C.ph!=='lobby'&&C.ph!=='end'?`<span class="mut">سؤال ${num(C.qn+' / '+C.tot)}</span>`:''}<span class="sp"></span>${C&&C.ph!=='lobby'&&!isJ()&&C.pl[me.id]?`<span class="big num">${C.pl[me.id].sc}</span>`:''}<button class="ico" data-a="menu" aria-label="القايمة">${IC.menu}</button>`);
+  const f=document.activeElement,fid=f&&$('mid').contains(f)?f.id:'';
+  if(put('mid',!C||dead?waitView():VIEW[C.ph]())){if(fid&&$(fid)){$(fid).focus();try{$(fid).setSelectionRange(99,99)}catch{}}const t=$('txt');if(t)t.value=draft}
+  put('foot',C&&!['lobby','end'].includes(C.ph)?rank().map(p=>`<button class="pl ${p===me.id?'me':''} ${C.pl[p].on?'':'off'} ${C.cfg.mode==='teams'?'t'+C.pl[p].tm:''}" data-a="who:${p}">${av(A(p))}<span><b>${N(p)}</b>${num(C.pl[p].sc)}</span></button>`).join(''):'');
+}
+const waitView=()=>`<div class="who" style="margin:auto">${av(me.av,'z')}<h2>${dead&&C?'النت عند صاحب الأوضة قطع':performance.now()-lastSt>9000?'مش لاقيين الأوضة':'بندخلك الأوضة…'}</h2><p class="mut">${dead&&C?'هنرجّعك لوحدنا أول ما يرجع. نقاطك محفوظة.':'اتأكد من الكود، وإن صاحب الأوضة فاتح اللعبة.'}</p><button class="lnk" data-a="home">ارجع للأول</button></div>`;
+const judgeOff=()=>isO()&&!isJ()&&!C.pl[C.judge]?.on?`<div class="banner">الهوست فصل. ${B('take','امسك التحكيم','blue')}</div>`:'';
+const chips=(key,opts)=>`<div class="chips">${opts.map(([v,t])=>{const cur=C.cfg[key],p=Array.isArray(cur)?cur.includes(v):cur===v;return`<button data-a='cfg:${key}:${JSON.stringify(v)}' aria-pressed="${p}">${t}</button>`}).join('')}</div>`;
+const VIEW={
+lobby(){const c=C.cfg,ps=Object.keys(C.pl),live=ps.filter(p=>p!==C.judge&&C.pl[p].on);
+  const link=!window.claude;
+  return `<div class="card col" style="text-align:center"><p class="mut">كود الأوضة</p><div class="big code">${esc(C.code)}</div>${link?`<div class="row">${B('wa','ابعته واتساب','green')}${B('copy','انسخ اللينك')}</div>`:''}</div>
+  <div class="plist">${ps.map(p=>`<button data-a="who:${p}" class="${C.pl[p].on?'':'off'} ${c.mode==='teams'&&p!==C.judge?'t'+C.pl[p].tm:''}">${av(A(p),C.pl[p].on?'':'z')}${N(p)}<small>${p===C.judge&&c.mode!=='rondo'?'الهوست':c.mode==='teams'?(C.pl[p].tm?'الأزرق':'الأحمر'):p===me.id?'إنت':'لاعب'}</small></button>`).join('')}</div>
+  ${c.mode==='teams'?`<div class="row">${isJ()?'':B('team','غيّر فريقي')}${isO()?B('mix','اخلط الفرق'):''}</div>`:''}
+  ${isO()?`${B('start',live.length?'ابدأ اللعبة':'مستنيين لاعب واحد على الأقل','red wide',live.length?'':'disabled')}
+  <div class="card set"><div><h3>طريقة اللعب</h3>${chips('mode',Object.entries(MODE).map(([k,v])=>[k,v[0]]))}<p class="mut" style="margin-top:6px">${MODE[c.mode][1]}</p></div>
+  <div><h3>الأقسام</h3>${chips('cats',[['g','معلومات عامة'],['f','كورة']])}</div>
+  <div><h3>الصعوبة</h3>${chips('dif',[[1,'سهل'],[2,'وسط'],[3,'صعب']])}</div>
+  <div><h3>عدد الأسئلة</h3>${chips('n',[5,10,15,20,30,50].map(n=>[n,n]))}</div>
+  ${c.mode==='rondo'?`<div><h3>الهوست يتغير كل</h3>${chips('rot',[[1,'سؤال'],[2,'سؤالين'],[3,'3 أسئلة'],[5,'5 أسئلة']])}</div>`:''}
+  <div><h3>وقت السؤال بالثانية</h3>${chips('qt',[[10,10],[20,20],[30,30],[60,60],[0,'مفتوح']])}</div>
+  ${c.mode==='points'?'':`<div><h3>وقت الإجابة بعد الدوسة</h3>${chips('at',[[5,5],[10,10],[15,15],[0,'مفتوح']])}</div>
+  <div><h3>الزراير تفتح</h3>${chips('auto',[[1,'مع السؤال على طول'],[0,'لما الهوست يفتحها']])}</div>
+  <div><h3>الإجابة الغلط</h3>${chips('pen',[[1,'تخصم نص النقاط'],[0,'من غير خصم']])}<div style="height:8px"></div>${chips('steal',[[1,'الباقي يكمل'],[0,'السؤال يخلص']])}</div>`}
+  <div><h3>نص السؤال</h3>${chips('show',[[1,'يظهر عند الكل'],[0,'الهوست بس يقراه']])}</div></div>
+  ${B('bot','ضيف لاعب آلي للتجربة','wide')}`:`<div class="banner">${N(C.owner)} هيبدأ اللعبة. ${MODE[c.mode][0]}، ${c.cats.map(k=>CAT[k]).join(' و')}، ${num(c.n)} سؤال.</div>`}`},
+pick(){if(!isJ())return idle('الهوست بيختار السؤال');const q=SEC?.q;if(!q)return idle('ثانية واحدة');
+  return `${qcard(q,q.a)}${B('do:show','اعرض السؤال','red wide')}
+  <div class="row">${B('swap','غيّر السؤال')}${B('own','اكتب سؤالك')}</div>
+  <div class="card set"><div><h3>هات سؤال من</h3><div class="chips"><button data-a="swap:g">معلومات عامة</button><button data-a="swap:f">كورة</button></div></div><div><h3>بصعوبة</h3><div class="chips">${[1,2,3].map(d=>`<button data-a="swap:${q.c==='o'?'':q.c}:${d}">${DIF[d]}</button>`).join('')}</div></div></div>`},
+read(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">اقرا السؤال، وافتح الزراير لما تخلص</div>${B('do:unlock','افتح الزراير','red wide')}`:playQ()},
+open(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}${missed()}<div class="banner">الزراير مفتوحة، مستنيين حد يدوس</div>${B('do:reveal','اكشف الإجابة','wide')}`:playQ()},
+time(){return isJ()?`${qcard(SEC?.q||C.q,SEC?.q?.a)}<div class="banner">الوقت خلص ومحدش جاوب</div><div class="row">${B('do:reveal','اكشف الإجابة','red')}${B('do:more','10 ثواني كمان')}</div>`:playQ()},
+buzz(){const b=C.buzz.p;if(!isJ())return playQ();
+  return `<div class="who pop">${av(A(b))}<h2>${N(b)}</h2><p class="mut">داس بعد ${num((C.buzz.ms/1000).toFixed(2))} ثانية${C.buzz.ord.length?`، وبعده ${C.buzz.ord.map(o=>N(o[0])).join(' و')}`:''}</p></div>${C.say?`<div class="banner">كتب: ${esc(C.say)}</div>`:''}${timer()||(C.cfg.at?'<div class="banner">وقته خلص، القرار ليك</div>':'')}
+  <div class="row">${B('do:ok',`صح ${num('+'+SEC?.q?.d*100)}`,'green')}${B('do:no',`غلط ${C.cfg.pen?num('-'+SEC?.q?.d*50):''}`,'red')}</div>${qcard(SEC?.q||C.q,SEC?.q?.a)}<button class="lnk" data-a="do:free">الغي الدوسة دي وافتح الزراير تاني</button>`},
+write(){if(isJ())return`${qcard(SEC?.q||C.q,SEC?.q?.a)}${timer()}<div class="banner">${num(C.sent.length)} من ${num(rank().filter(p=>p!==C.judge).length)} بعتوا إجابتهم</div>${B('do:stop','اقفل الإجابات وصحح','red wide')}`;
+  return `${qcard(C.q)}${timer()}${sentTxt!=null?`<div class="banner g">اتبعتت: ${esc(sentTxt)}</div><button class="lnk" data-a="edit">عدّل إجابتك</button>`:`<input id="txt" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="اكتب إجابتك" aria-label="إجابتك">${B('sub','ابعت الإجابة','red wide')}`}`},
+mark(){if(!isJ())return`${qcard(C.q)}${idle('الهوست بيصحح')}`;const s=SEC?.subs||{},k=Object.keys(s);
+  return `${qcard(SEC.q,SEC.q.a)}<p class="mut">علّمنا اللي شكلها صح، والقرار ليك. دوس على الإجابة تغيّرها.</p><div class="lst">${k.map(p=>`<button class="${SEC.marks[p]?'y':''}" data-a="mark:${p}">${av(A(p))}<span class="g"><small>${N(p)}</small><b>${esc(s[p])||'من غير إجابة'}</b></span><span class="tick">${SEC.marks[p]?'✓':'✗'}</span></button>`).join('')||'<div>محدش بعت إجابة</div>'}</div>${B('do:done','اعتمد الدرجات','red wide')}`},
+reveal(){const r=C.res,ok=r.ok,mine=r.d[me.id],ds=Object.keys(r.d);
+  return `${!isJ()&&mine!=null?`<div class="banner ${mine>0?'g':'r'}">${mine>0?'برافو عليك':'راحت عليك'} ${num((mine>0?'+':'')+mine)}</div>`:''}${ok.length===1?`<div class="who pop">${av(A(ok[0]))}<h2>${N(ok[0])} جابها</h2></div>`:`<h2 style="text-align:center;font-size:32px">${ok.length?`${num(ok.length)} جابوها صح`:'محدش جابها'}</h2>`}
+  ${qcard(C.q,C.q.a||'—')}${C.cfg.mode==='teams'?vs():''}${ds.length?`<div class="lst">${ds.map(p=>`<div>${av(A(p))}<b class="g">${N(p)}</b>${sg(r.d[p])}</div>`).join('')}</div>`:''}
+  ${isJ()?`${B('do:next',C.qn>=C.tot?'النتيجة النهائية':'السؤال اللي بعده','red wide')}${SEC?.undo?'<button class="lnk" data-a="do:undo">رجّع آخر حكم</button>':''}`:judgeOff()||'<p class="mut" style="text-align:center">مستنيين الهوست</p>'}`},
+end(){const r=rank(),t=teams(),o=[r[1],r[0],r[2]],h=[92,130,64],c=['#1f4fd8','#e3262e','#0c8145'];
+  return `<h2 style="text-align:center;font-size:44px">${C.cfg.mode==='teams'?(t[0]===t[1]?'تعادل!':t[0]>t[1]?'الأحمر كسب!':'الأزرق كسب!'):r[0]?`${N(r[0])} كسب!`:'خلصت'}</h2>${C.cfg.mode==='teams'?vs():''}
+  <div class="pod">${o.map((p,i)=>p?`<div>${av(A(p))}<span>${N(p)}</span><br>${num(C.pl[p].sc)}<i style="height:${h[i]}px;background:${c[i]}">${[2,1,3][i]}</i></div>`:'<div></div>').join('')}</div>
+  ${r.length>3?`<div class="lst">${r.slice(3).map((p,i)=>`<div><span class="num">${i+4}</span>${av(A(p))}<b class="g">${N(p)}</b>${num(C.pl[p].sc)}</div>`).join('')}</div>`:''}
+  ${isO()?B('do:again','العبوا تاني','red wide'):'<p class="mut" style="text-align:center">مستنيين صاحب الأوضة يبدأ من جديد</p>'}`}
+};
+const late=()=>{const o=C.buzz.ord.find(x=>x[0]===me.id);return o?`<p class="mut">سبقك بـ ${num(((o[1]-C.buzz.ms)/1000).toFixed(2))} ثانية</p>`:''};
+const idle=t=>`<div class="who" style="margin:auto">${av(A(C.judge))}<h2>${t}</h2><p class="mut">الهوست: ${N(C.judge)}</p></div>${judgeOff()}`;
+const missed=()=>C.out.length&&C.bad?`<div class="banner r">${N(C.bad.p)} غلط، والباقي يكمل</div>`:'';
+function playQ(){const p=C.ph,b=C.buzz?.p,out=C.out.includes(me.id),mineB=p==='buzz'&&b===me.id;
+  if(mineB)return `<div class="banner g pop" style="font-size:26px">إنت الأول! قول إجابتك</div>${timer()||(C.cfg.at?'<div class="banner">وقتك خلص، القرار عند الهوست</div>':'')}${qcard(C.q)}<input id="txt" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="أو اكتبها للهوست" aria-label="إجابتك">${B('say','ابعتها','blue wide')}`;
+  if(p==='buzz')return `${qcard(C.q)}<div class="who pop">${av(A(b))}<h2>${N(b)} داس الأول</h2>${late()}${C.say?`<p>كتب: ${esc(C.say)}</p>`:'<p class="mut">بيجاوب دلوقتي</p>'}</div>${timer()}${judgeOff()}`;
+  const go=p==='open'&&!out,t=out?'إنت برّه السؤال ده':p==='read'?'استنى الهوست يفتحها':p==='time'?'الوقت خلص':pressed?'وصلت!':'دوس!';
+  return `${qcard(C.q)}${timer()||(C.cfg.qt&&p!=='open'?'<div class="tm"><div class="bar"></div><span class="big num">&nbsp;</span></div>':'')}${missed()}<button class="buzz ${go?(pressed?'dn':'go'):'zz'}" data-buzz ${go?'':'aria-disabled="true"'}><div>${av(me.av,go?'':'z')}<p>${t}</p></div></button>${judgeOff()}`}
+
+/* timers and countdown */
+let lastTick=0;
+setInterval(()=>{if(!C?.dl)return;const l=Math.max(0,C.dl-performance.now()),full=(C.ph==='buzz'?C.cfg.at:C.cfg.qt)*1000||10000,s=Math.ceil(l/1000);
+  document.querySelectorAll('[data-bar]').forEach(e=>e.style.transform=`scaleX(${Math.min(1,l/full)})`);document.querySelectorAll('[data-sec]').forEach(e=>{if(e.textContent!==String(s))e.textContent=s});
+  if(s<=3&&s>0&&s!==lastTick)SND.tick();lastTick=s},100);
+
+/* ---------- actions ---------- */
+const dlg=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
+const link=()=>location.href.split('#')[0].split('?')[0]+'#'+code;
+const ready=()=>{me.n=$('name').value.trim();if(!me.n){toast('اكتب اسمك الأول');$('name').focus();return false}store.set('me',me);return true};
+const digits=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+const ACT={
+create(){if(ready())enter(String(10000+Math.random()*90000|0),true)},
+join(){const c=digits($('code').value);if(c.length!==5){toast('الكود 5 أرقام');$('code').focus();return}if(ready())enter(c,false)},
+back(){const l=store.get('last');if(!l)return;const o=store.get('srv');enter(l.code,l.host,l.host&&o?.S?.code===l.code?o:null)},
+home(){goHome()},
+av(i){me.av=+i;store.set('me',me);home()},
+cfg(k,...v){v=JSON.parse(v.join(':'));const cur=C.cfg[k];if(Array.isArray(cur)){v=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v].sort();if(!v.length){toast('لازم تختار واحد على الأقل');return}}tell('cfg',{key:k,val:v})},
+start(){tell('start')},bot(){tell('bot')},mix(){tell('mix')},team(){tell('team')},take(){tell('take')},
+do(k){tell(k)},swap(c,d){tell('swap',{c,d})},mark(p){tell('mark',{to:p,v:!SEC.marks[p]})},
+sub(){const t=$('txt').value.trim();if(!t){$('txt').focus();return}draft=t;sentTxt=t;tell('sub',{t});render()},
+edit(){sentTxt=null;render();$('txt')?.focus()},
+say(){const t=$('txt').value.trim();if(t){tell('say',{t});toast('وصلت للهوست')}},
+wa(){const u='https://wa.me/?text='+encodeURIComponent(`تعالى العب "دوس!" معانا، كود الأوضة ${code}\n${link()}`);if(!window.open(u,'_blank'))location.href=u},
+copy(){navigator.clipboard?.writeText(link()).then(()=>toast('اللينك اتنسخ'),()=>toast(link(),8000))},
+own(){dlg(`<form class="col" data-f="own"><h2>سؤال من عندك</h2><div><label for="oq">السؤال</label><textarea id="oq" rows="3" maxlength="300" required></textarea></div><div><label for="oa">الإجابة (ليك بس)</label><input id="oa" maxlength="120" required></div><div><label>النقاط</label><div class="chips" id="od">${[1,2,3].map(d=>`<button type="button" data-a="od:${d}" aria-pressed="${d===2}">${d*100}</button>`).join('')}</div></div><div class="row"><button class="btn red">استخدمه</button>${B('x','إلغاء','','type="button"')}</div></form>`)},
+od(d){[...$('od').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1==d))},
+x(){$('dlg').close()},
+menu(){const live=C&&!['lobby','end'].includes(C.ph);dlg(`<div class="col"><h2>أوضة ${num(esc(code))}</h2>${B('mute',mute?'شغّل الصوت':'اقفل الصوت')}${window.claude?'':B('copy','انسخ لينك الدعوة')}${live&&(isO()||isJ())?B('fin','خلّص اللعبة واعرض النتيجة'):''}${live&&isO()?B('lob','ارجع للإعدادات'):''}${isO()&&!isJ()&&C.cfg.mode!=='rondo'?B('take2','رجّعني الهوست'):''}${B('home',srv?'اقفل الأوضة واخرج':'اخرج من الأوضة','red')}${B('x','رجوع')}</div>`)},
+mute(){mute=!mute;store.set('mute',mute);$('dlg').close()},fin(){tell('end');$('dlg').close()},lob(){tell('again');$('dlg').close()},take2(){tell('take');$('dlg').close()},
+who(p){const o=C.pl[p];if(!o)return;const can=isJ()||isO();if(!can&&p!==me.id)return;
+  dlg(`<div class="col"><div class="who">${av(o.av)}<h2>${N(p)}</h2>${C.ph==='lobby'?'':`<p class="big num">${o.sc}</p>`}</div>${can&&C.ph!=='lobby'?`<div class="row">${[-100,-50,50,100].map(n=>B(`adj:${p}:${n}`,num((n>0?'+':'')+n),'','style="flex-basis:70px"')).join('')}</div>`:''}${isO()&&p!==C.judge&&!o.bot&&C.cfg.mode!=='rondo'?B('mkj:'+p,'خليه هو الهوست','blue'):''}${C.cfg.mode==='teams'&&p!==C.judge?B('tm:'+p,'انقله الفريق التاني'):''}${can&&p!==me.id&&p!==C.owner?B('kick:'+p,'خرّجه من الأوضة','red'):''}${B('x','رجوع')}</div>`)},
+adj(p,n){tell('adj',{to:p,by:+n});$('dlg').close()},mkj(p){tell('judge',{to:p});$('dlg').close()},tm(p){tell('team',{to:p});$('dlg').close()},kick(p){tell('kick',{to:p});$('dlg').close()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[k,...a]=b.dataset.a.split(':');ACT[k]?.(...a)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.f==='own'){tell('own',{t:$('oq').value.trim(),a:$('oa').value.trim(),d:[...$('od').children].findIndex(b=>b.getAttribute('aria-pressed')==='true')+1});$('dlg').close()}});
+document.addEventListener('input',e=>{if(e.target.id==='txt')draft=e.target.value});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='txt'){e.preventDefault();C.ph==='write'?ACT.sub():ACT.say()}
+  if(e.key==='Enter'&&e.target.id==='code')ACT.join();
+  if(e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&$('mid').querySelector('.buzz.go')){e.preventDefault();hit(e.timeStamp)}});
+function hit(ts){
+  const b=$('mid').querySelector('[data-buzz]');if(!C||isJ()||C.out.includes(me.id))return;
+  if(C.ph==='read'){early=performance.now()+500;tone(120,0,.12,'square',.08);const t=b?.querySelector('p');if(t){t.textContent='بدري! استنى';clearTimeout(hit.t);hit.t=setTimeout(()=>{if(C?.ph==='read')t.textContent='استنى الهوست يفتحها'},500)}return}
+  if(C.ph!=='open'||pressed||performance.now()<early)return;
+  pressed=1;const now=performance.now(),at=ts>0&&ts<=now&&now-ts<1000?ts:now,ms=Math.max(1,at-openAt),m={i:rid(),p:me.id,k:'buzz',o:C.openId,ms};
+  if(b){b.classList.remove('go');b.classList.add('dn');b.querySelector('p').textContent='وصلت!'}
+  tone(150,0,.08,'square',.2);vib(60);
+  if(srv)srv.recv(m);else{outbox.set(m.i,{m,n:0,t:now});for(const d of[0,90,250])setTimeout(()=>outbox.has(m.i)&&net?.send({...m}),d)}
+}
+const onHit=e=>{if(e.target.closest?.('[data-buzz]')){if(e.cancelable)e.preventDefault();hit(e.timeStamp)}};
+document.addEventListener('pointerdown',onHit,{capture:true,passive:false});
+document.addEventListener('touchstart',onHit,{capture:true,passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-buzz]'))e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!code)return;hello(1);srv?.push();try{navigator.wakeLock?.request('screen').then(l=>wl=l).catch(()=>{})}catch{}});
+
+/* ---------- home ---------- */
+function home(){
+  $('gang').innerHTML=[2,7,0,1,9].map(i=>av(i)).join('');
+  $('avs').innerHTML=COL.map((_,i)=>`<button data-a="av:${i}" aria-pressed="${i===me.av}" aria-label="زرار ${i+1}">${av(i)}</button>`).join('');
+  if(!$('name').value)$('name').value=me.n;
+  const l=store.get('last');$('resume').innerHTML=l&&Date.now()-l.t<72e5?`<button class="btn wide" data-a="back">ارجع لأوضة ${num(esc(l.code))}</button>`:'';
+}
+home();
+const h=digits(location.hash),live=tab.get();
+if(live?.code&&me.n&&(!h||h===live.code)){const o=store.get('srv');enter(live.code,live.host,live.host&&o?.S?.code===live.code?o:null)}
+else if(h.length===5){$('code').value=h;$('homemsg').textContent='اكتب اسمك ودوس ادخل، الكود جاهز.';if(me.n)$('code').focus({preventScroll:true})}
+}
+</script>
+</body>
+</html>
